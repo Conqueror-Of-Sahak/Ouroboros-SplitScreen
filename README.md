@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Split-Screen Plugin</h1>
 
 <p align="center">
-  <strong>True Native Split-Screen Engine for Skyrim SE/AE (2&ndash;4 Players) &mdash; Multi-Camera DX11 Rendering, Per-Player HUD, Slim Menus &amp; Simultaneous Character Creator</strong><br>
+  <strong>True Native Split-Screen Engine for Skyrim SE/AE (2&ndash;4 Players) ; Multi-Camera DX11 Rendering, Per-Player HUD, Slim Menus &amp; Simultaneous Character Creator</strong><br>
   <em>Built on SKSE64 &mdash; Requires Joessarian's WIP mod <a href="https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op">ALYSLC (Adventurers Like You: Skyrim Local Co-op)</a></em>
 </p>
 
