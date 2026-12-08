@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Split-Screen</h1>
 
 <p align="center">
-  <strong>True Vertical Split-Screen Dual-Camera, Co-op HUD, Slim Menus &amp; Character Creator SKSE64 Companion Plugin for ALYSLC</strong><br>
+  <strong>True Split-Screen Co-op (2&ndash;4 Players), Per-Player HUD, Slim Menus &amp; Character Creator SKSE64 Companion Plugin for ALYSLC</strong><br>
   <em>Standalone Addon &mdash; Requires Joessarian's WIP mod <a href="https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op">ALYSLC (Adventurers Like You: Skyrim Local Co-op)</a></em>
 </p>
 
@@ -13,24 +13,24 @@
 
 ## Overview
 
-**Ouroboros Split-Screen** (`Oroborous.dll`) is an independent, standalone **SKSE64** companion plugin for Skyrim Special Edition / Anniversary Edition (`1.5.97` &amp; `1.6.1170` via CommonLibSSE-NG) that adds true two-player **vertical split-screen** alongside [ALYSLC](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op).
+**Ouroboros Split-Screen** (`Oroborous.dll`) is an independent, standalone **SKSE64** companion plugin for Skyrim Special Edition / Anniversary Edition (`1.5.97` &amp; `1.6.1170` via CommonLibSSE-NG) that adds true **split-screen local co-op** (2-player vertical split-screen live now, with up to 4-player lobby &amp; multi-viewport split-screen in development) alongside [ALYSLC](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op).
 
 Ouroboros bundles **zero** ALYSLC binaries or scripts &mdash; it communicates purely at runtime through ALYSLC's SKSE plugin API (`ALYSLC_API.h`). Users download and install ALYSLC directly from its own page and load Ouroboros alongside it.
 
 ## Key Features
 
-- **Dual-Camera DX11 Split-Screen Compositor:** Renders independent left/right player viewports simultaneously with smooth split camera orbit, zoom, shoulder offset, crosshair handling, and side-swap support.
+- **Multi-Camera DX11 Split-Screen Compositor:** Renders independent per-player viewports simultaneously (2-player vertical split-screen live, expanding to up to 4 players) with smooth split camera orbit, zoom, shoulder offset, crosshair handling, and side-swap support.
 - **Native P1 Controls + ALYSLC P2–P4 Parity:** Keeps P1 on responsive native camera-relative player controls in split-screen mode while P2–P4 continue using ALYSLC's controller handling relative to their own viewport heading.
 - **Per-Half Co-op HUD:** Clean per-screen top compass, dynamically scaling Health / Magicka / Stamina bars, Quick-Flask / potion cycling (`TrueFlasks NG` compatible), level-up / perk point banners, downed-partner bleedout &amp; revive prompts, and partner ping distance markers.
 - **Per-Half Unpaused Slim Menus:**
-  - **Inventory &amp; Container / Gift Grid:** Fast controller grid inventory, equip right/left/two-hand, item gifting between P1 &amp; P2, and live container Quick-Loot.
+  - **Inventory &amp; Container / Gift Grid:** Fast controller grid inventory, equip right/left/two-hand, item gifting between co-op players, and live container Quick-Loot.
   - **Sacred Grimoire (Magic):** School-filtered spell &amp; power equipping.
-  - **Horizontal Constellation Skills &amp; Perks:** Vanilla-style perk trees with independent P1 &amp; P2 perk unlocking and attribute level-ups.
+  - **Horizontal Constellation Skills &amp; Perks:** Vanilla-style perk trees with independent per-player perk unlocking and attribute level-ups.
   - **Co-op Hub, Travel Votes &amp; Dialogue:** Load-door &amp; world-map co-op agreement votes plus P2 interaction &amp; follower support (including native 3-follower slots).
 - **Simultaneous Per-Half Character Creator:**
   - 11 scrollable vanilla / RaceMenu-ordered tabs (`RACE`, `BODY`, `HEAD`, `FACE`, `EYES`, `BROW`, `MOUTH`, `NOSE`, `HAIR`, `MAKEUP`, `FACE PAINT`).
   - Separate **Select Preset** modal for RaceMenu `.jslot` presets (`[A]` applies only the selected preset, no accidental cycling or stripping naked).
-  - Real tint layer support (lipstick, blush, eyeliner, eye shadow, war paint, dirt) and P1/P2 independent 3D preview camera orbit.
+  - Real tint layer support (lipstick, blush, eyeliner, eye shadow, war paint, dirt) and independent per-player 3D preview camera orbit.
 - **Optional Load-Order Patches Included (`data/`):**
   - **SkyValor Exclusion INI** (`0z_Oroborous_ExcludeCoopFromSkyValor.ini`) to prevent follower stat bloat on ALYSLC co-op actors while keeping vanilla/load-order race attributes intact (paired with runtime normalization).
   - **Skyrim Party Sheet Blacklist INI** (`Oroborous_party_blacklist.ini`) to keep co-op players off party-sheet widgets when using Ouroboros's HUD.
