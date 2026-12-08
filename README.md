@@ -24,7 +24,7 @@ Ouroboros bundles **zero** ALYSLC binaries or scripts &mdash; it communicates pu
 - **Per-Half Co-op HUD:** Clean per-screen top compass, dynamically scaling Health / Magicka / Stamina bars, Quick-Flask / potion cycling (`TrueFlasks NG` compatible), level-up / perk point banners, downed-partner bleedout &amp; revive prompts, and partner ping distance markers.
 - **Per-Half Unpaused Slim Menus:**
   - **Inventory &amp; Container / Gift Grid:** Fast controller grid inventory, equip right/left/two-hand, item gifting between co-op players, and live container Quick-Loot.
-  - **Sacred Grimoire (Magic):** School-filtered spell &amp; power equipping.
+  - **Magic &amp; Spells:** School-filtered spell &amp; power equipping.
   - **Horizontal Constellation Skills &amp; Perks:** Vanilla-style perk trees with independent per-player perk unlocking and attribute level-ups.
   - **Co-op Hub, Travel Votes &amp; Dialogue:** Load-door &amp; world-map co-op agreement votes plus P2 interaction &amp; follower support (including native 3-follower slots).
 - **Simultaneous Per-Half Character Creator:**
