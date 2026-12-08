@@ -2,7 +2,7 @@
   <img src="assets/ouroboros-logo.png" alt="Ouroboros Split-Screen Logo" width="360">
 </p>
 
-<h1 align="center">Ouroboros Split-Screen</h1>
+<h1 align="center">Ouroboros Split-Screen Plugin</h1>
 
 <p align="center">
   <strong>True Split-Screen Co-op (2&ndash;4 Players), Per-Player HUD, Slim Menus &amp; Character Creator SKSE64</strong><br>
