@@ -8,7 +8,7 @@ struct ID3D11DeviceContext;
 struct ID3D11ShaderResourceView;
 struct ImDrawList;
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     struct PadSnapshot;
 

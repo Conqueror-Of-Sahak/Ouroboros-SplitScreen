@@ -10,7 +10,7 @@
 
 using Microsoft::WRL::ComPtr;
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     namespace
     {

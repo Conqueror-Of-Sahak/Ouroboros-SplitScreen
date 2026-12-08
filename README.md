@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Split-Screen Plugin</h1>
 
 <p align="center">
-  <strong>True Native Split-Screen Engine for Skyrim SE/AE (2-4 Players)</strong><br>
+  <strong>Native Split-Screen Engine for Skyrim SE/AE (2-4 Players)</strong><br>
   Multi-Camera DX11 Rendering, Per-Player HUD, Slim Menus, and Simultaneous Character Creator<br>
   <em>Built on SKSE64. Requires Joessarian's WIP mod <a href="https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op">ALYSLC (Adventurers Like You: Skyrim Local Co-op)</a>.</em>
 </p>
@@ -14,31 +14,40 @@
 
 ## Overview
 
-**Ouroboros Split-Screen** (`Oroborous.dll`) is a native **SKSE64 / DirectX 11 split-screen engine** for Skyrim Special Edition &amp; Anniversary Edition (`1.5.97` &amp; `1.6.1170` via CommonLibSSE-NG) that brings **true multi-camera split-screen** (2-player vertical split-screen live now, expanding to 4-player split-screen), independent per-player HUD &amp; menus, and simultaneous character creation to [ALYSLC](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op).
+**Ouroboros Split-Screen** (`Oroborous.dll`) is a native **SKSE64 / DirectX 11 split-screen engine** for Skyrim Special Edition and Anniversary Edition built with CommonLibSSE-NG (currently developed and tested on AE `1.6.1170`, with SE `1.5.97` / AE `1.6.x` / `1.7.x` support targeted through CommonLibSSE-NG).
 
-Ouroboros bundles **zero** ALYSLC binaries or scripts. It communicates purely at runtime through ALYSLC's SKSE plugin API (`ALYSLC_API.h`), so users download and install ALYSLC directly from its own page and load Ouroboros alongside it.
+It currently provides **2-player vertical split-screen** with a **4-slot controller lobby**, with expansion toward 3-4 player split-screen planned as co-op integration matures. Ouroboros bundles **zero** ALYSLC binaries or scripts: it communicates at runtime through ALYSLC's SKSE plugin API (`src/api/ALYSLC_API.h`), so users install ALYSLC directly from Joessarian's page and load Ouroboros alongside it.
 
-## Key Features
+## Implemented Features
 
-- **Multi-Camera DX11 Split-Screen Compositor:** Renders independent per-player viewports simultaneously (2-player vertical split-screen live, expanding to up to 4 players) with smooth split camera orbit, zoom, shoulder offset, crosshair handling, and side-swap support.
-- **Native P1 Controls + ALYSLC P2-P4 Parity:** Keeps P1 on responsive native camera-relative player controls in split-screen mode while P2-P4 continue using ALYSLC's controller handling relative to their own viewport heading.
-- **Per-Half Co-op HUD:** Clean per-screen top compass, dynamically scaling Health / Magicka / Stamina bars, Quick-Flask / potion cycling (`TrueFlasks NG` compatible), level-up / perk point banners, downed-partner bleedout &amp; revive prompts, and partner ping distance markers.
-- **Per-Half Unpaused Slim Menus:**
-  - **Inventory &amp; Container / Gift Grid:** Fast controller grid inventory, equip right/left/two-hand, item gifting between co-op players, and live container Quick-Loot.
-  - **Magic &amp; Spells:** School-filtered spell &amp; power equipping.
-  - **Horizontal Constellation Skills &amp; Perks:** Vanilla-style perk trees with independent per-player perk unlocking and attribute level-ups.
-  - **Co-op Hub, Travel Votes &amp; Dialogue:** Load-door &amp; world-map co-op agreement votes plus P2 interaction &amp; follower support (including native 3-follower slots).
-- **Simultaneous Per-Half Character Creator:**
-  - 11 scrollable vanilla / RaceMenu-ordered tabs (`RACE`, `BODY`, `HEAD`, `FACE`, `EYES`, `BROW`, `MOUTH`, `NOSE`, `HAIR`, `MAKEUP`, `FACE PAINT`).
-  - Separate **Select Preset** modal for RaceMenu `.jslot` presets (`[A]` applies only the selected preset, no accidental cycling or stripping naked).
-  - Real tint layer support (lipstick, blush, eyeliner, eye shadow, war paint, dirt) and independent per-player 3D preview camera orbit.
-- **Optional Load-Order Patches Included (`data/`):**
-  - **SkyValor Exclusion INI** (`0z_Oroborous_ExcludeCoopFromSkyValor.ini`) to prevent follower stat bloat on ALYSLC co-op actors while keeping vanilla/load-order race attributes intact (paired with runtime normalization).
-  - **Skyrim Party Sheet Blacklist INI** (`Oroborous_party_blacklist.ini`) to keep co-op players off party-sheet widgets when using Ouroboros's HUD.
+- **DX11 Split-Screen Compositor (`SplitCompositorDX11.cpp`, `SplitCamMain.cpp`):** Renders independent left and right player viewports with configurable Alternate-Frame mode (default: one `RenderWorld` per Present for Community Shaders 2.0 Deferred/HDR compatibility and lower GPU load) or Double-Pass mode (`F7` toggles live). Supports live split-screen toggle (`F8` or `L3+R3`), side swap (`bSwapSides`), per-player camera orbit, zoom, shoulder offset, and center seam line.
+- **Per-Player Controls (`SplitCamMain.cpp`):** Drives P1 with native camera-relative vanilla player controls while split-screen is active, while P2-P4 use ALYSLC's controller movement relative to their own viewport heading.
+- **Per-Half Co-op HUD (`SplitSlimUI.cpp`):** Top compass with partner bearing and distance markers, dynamically scaling Health/Magicka/Stamina bars positioned below the compass, Quick-Flask and potion cycling (compatible with `TrueFlasks NG` and standard potions), level-up and perk point alerts, downed-partner bleedout and revive banners, and equipped gear pills.
+- **Per-Half Unpaused Slim Menus (`SplitSlimUI.cpp`):**
+  - **Inventory & Container / Gift Grid:** Controller grid inventory, right/left/two-hand equipping, item gifting between co-op players, and live container Quick-Loot.
+  - **Magic & Spells:** School-filtered spell, shout, and power equipping.
+  - **Horizontal Constellation Skills & Perks:** Vanilla-style constellation perk trees with per-player perk unlocking and attribute level-ups.
+  - **Co-op Hub, Travel Votes & Dialogue:** Load-door and world-map agreement prompts plus P2 dialogue and `Simple Outfit System` container support.
+- **Simultaneous Per-Half Character Creator (`OroborousCharCreator.cpp`):**
+  - 11 scrollable vanilla/RaceMenu-ordered tabs (`RACE`, `BODY`, `HEAD`, `FACE`, `EYES`, `BROW`, `MOUTH`, `NOSE`, `HAIR`, `MAKEUP`, `FACE PAINT`), with no 3BA/CBBE body sliders.
+  - Separate **Select Preset** modal for RaceMenu `.jslot` presets (`[A]` applies only the chosen preset, with race/body metadata badges, matching filter, and worn-armor preservation across race/sex/preset changes).
+  - Live face tint layer editing (`TESNPC::tintLayers` and `PlayerCharacter::GetTintList()`) and independent Right Stick 3D preview camera orbit.
+- **Controller Lobby & Follower Support (`OroborousLobby.cpp`, `OroborousFollowers.cpp`):** Dynamic 4-port lobby that only shows connected controllers, side swap before starting, and native 3-follower support for P1 (auto-yields if NFF, AFT, EFF, UMF, or SFE is installed; co-op players P2-P4 do not count toward the follower limit).
+- **Optional Load-Order Patches (`data/`):** Includes `Oroborous.ini`, `0z_Oroborous_ExcludeCoopFromSkyValor.ini` (prevents SkyValor follower stat bloat on ALYSLC co-op actors while keeping vanilla/load-order race attributes intact alongside runtime normalization), and `Oroborous_party_blacklist.ini` (optional Skyrim Party Sheet blacklist).
+
+## ALYSLC Integration & Planned API Hooks
+
+For Joessarian and contributors reviewing how Ouroboros hooks into ALYSLC:
+
+- **Current runtime calls:** `SplitCamMain.cpp`, `SplitSlimUI.cpp`, `OroborousLobby.cpp`, `OroborousCharCreator.cpp`, and `OroborousFollowers.cpp` query `ALYSLC_API::IVALYSLC1` / `IVALYSLC3` (`src/api/ALYSLC_API.h`) for session state, player handles, menu control, and movement state.
+- **Planned API integration points (waiting on upcoming ALYSLC API additions):**
+  1. **Split-screen camera & P1 movement defer (`SplitCamMain.cpp`):** Hook into ALYSLC's upcoming split-screen toggle and getter so ALYSLC disables its shared camera logic and P1 AI movement while split-screen is active.
+  2. **Per-player perk & perk-point bookkeeping (`SplitSlimUI.cpp`):** Ouroboros currently keeps a temporary SKSE co-save fallback (`SSCM`) for P2 perk unlocks and attribute gains; once ALYSLC exposes getters for available perk points and unlocked perks plus a perk-unlock sync call, ALYSLC will serve as the single source of truth for save serialization.
+  3. **Direct co-op session initialization (`OroborousLobby.cpp`):** Ready to wire the native controller lobby directly into ALYSLC's upcoming C++ `CanStartCoopSession()` / `RequestStartCoopSession(...)` functions.
 
 ## Requirements
 
-1. **The Elder Scrolls V: Skyrim Special Edition / Anniversary Edition**
+1. **The Elder Scrolls V: Skyrim Special Edition / Anniversary Edition** (tested on AE `1.6.1170`)
 2. **SKSE64**
 3. **Address Library for SKSE Plugins**
 4. **Joessarian's WIP mod [Adventurers Like You: Skyrim Local Co-op (ALYSLC)](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op)** *(hard requirement)*
@@ -51,14 +60,14 @@ Dependencies are managed via `vcpkg.json` (`spdlog`, `fmt`, `rapidcsv`, `directx
 ```powershell
 cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake"
 cmake --build build --config Release -j
-ctest --test-dir build --output-on-failure
+.\build\Release\OuroborosSplitCamTests.exe
 ```
 
-This produces `Oroborous.dll`, `Oroborous.pdb`, and `SacredSplitCamTests.exe`.
+This builds `Oroborous.dll`, `Oroborous.pdb`, and the unit test binary `OuroborosSplitCamTests.exe`.
 
-## Credits &amp; Inspirations
+## Credits & Inspirations
 
-- **[Joessarian](https://github.com/Joessarian):** Creator of [Adventurers Like You: Skyrim Local Co-op (ALYSLC)](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op) and the ALYSLC SKSE API that makes Ouroboros Split-Screen possible.
+- **[Joessarian](https://github.com/Joessarian):** Creator of [Adventurers Like You: Skyrim Local Co-op (ALYSLC)](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op) and the ALYSLC SKSE plugin API that powers co-op player management and integration.
 - **Junji Ito:** Artistic inspiration from *Uzumaki* for the spiral-dragon **Ouroboros** split-screen project logo.
 - **CharmedBaryon, [alandtse](https://github.com/alandtse/CommonLibSSE-NG), [Ryan-rsm-McKenzie](https://github.com/Ryan-rsm-McKenzie), and contributors:** CommonLibSSE-NG.
 - **Omar Cornut ([ocornut](https://github.com/ocornut/imgui)):** Dear ImGui.

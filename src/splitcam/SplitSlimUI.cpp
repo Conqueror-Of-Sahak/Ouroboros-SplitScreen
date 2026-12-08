@@ -9,7 +9,7 @@
 #include "splitcam/OroborousCharCreator.h"
 #include "splitcam/OroborousFollowers.h"
 #include "api/ALYSLC_API.h"
-#include "ui/SacredConstellationContours.h"
+#include "ui/OuroborosConstellationContours.h"
 
 #include <d3d11.h>
 #include <wrl/client.h>
@@ -36,7 +36,7 @@
 
 using Microsoft::WRL::ComPtr;
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     namespace
     {
@@ -1786,7 +1786,7 @@ namespace SacredSplitCam
                 ps.containerItems.clear();
             }
 
-            // 3. Spells & Shouts (Full Sacred Grimoire Metadata for both P1 & P2!)
+            // 3. Spells & Shouts (Full Ouroboros Magic Menu Metadata for both P1 & P2!)
             ps.spells.clear();
             auto* spL = a_actor->GetActorRuntimeData().selectedSpells[RE::Actor::SlotTypes::kLeftHand];
             auto* spR = a_actor->GetActorRuntimeData().selectedSpells[RE::Actor::SlotTypes::kRightHand];
@@ -2747,7 +2747,7 @@ namespace SacredSplitCam
             dl->PopClipRect();
         }
 
-        void DrawSarahSlimBar(ImDrawList* dl, float x, float y, float w, float h,
+        void DrawOuroborosSlimBar(ImDrawList* dl, float x, float y, float w, float h,
                               float frac, float phantomFrac, ImU32 colTop, ImU32 colMid,
                               const char* valText)
         {
@@ -2832,9 +2832,9 @@ namespace SacredSplitCam
             std::snprintf(mpTxt, sizeof(mpTxt), "%.0f", h.mp);
             std::snprintf(spTxt, sizeof(spTxt), "%.0f", h.sp);
 
-            DrawSarahSlimBar(dl, bx, by, hpBarW, barH, hpF, ps.hpPhantom, Pal::kHealthTop, Pal::kHealthMid, hpTxt);
-            DrawSarahSlimBar(dl, bx, by + barH + gap, mpBarW, barH, mpF, ps.mpPhantom, Pal::kMagickaTop, Pal::kMagickaMid, mpTxt);
-            DrawSarahSlimBar(dl, bx, by + (barH + gap) * 2.0f, spBarW, barH, spF, ps.spPhantom, Pal::kStaminaTop, Pal::kStaminaMid, spTxt);
+            DrawOuroborosSlimBar(dl, bx, by, hpBarW, barH, hpF, ps.hpPhantom, Pal::kHealthTop, Pal::kHealthMid, hpTxt);
+            DrawOuroborosSlimBar(dl, bx, by + barH + gap, mpBarW, barH, mpF, ps.mpPhantom, Pal::kMagickaTop, Pal::kMagickaMid, mpTxt);
+            DrawOuroborosSlimBar(dl, bx, by + (barH + gap) * 2.0f, spBarW, barH, spF, ps.spPhantom, Pal::kStaminaTop, Pal::kStaminaMid, spTxt);
 
             // 2b. Quick-Flask / Potion Tile (+35% larger!)
             {
@@ -3460,7 +3460,7 @@ namespace SacredSplitCam
         }
 
         // ---- Static Constellation VFX & Two-Pane Per-Player Skill Icons ----
-        namespace SarahVFX
+        namespace OuroborosVFX
         {
             inline float Clamp01(float v) { return std::clamp(v, 0.0f, 1.0f); }
             inline float Hash(std::uint32_t seed)
@@ -3548,14 +3548,14 @@ namespace SacredSplitCam
                 entry.bucket = bucket;
                 entry.loops.clear();
                 const float tol = static_cast<float>(bucket) / 16.0f;
-                const auto& shape = FUI::SacredConstellationContours::kShapes[skill];
+                const auto& shape = Ouroboros::ConstellationContours::kShapes[skill];
                 for (std::uint32_t ci = 0; ci < shape.count; ++ci) {
-                    const auto& loop = FUI::SacredConstellationContours::kLoops[shape.first + ci];
+                    const auto& loop = Ouroboros::ConstellationContours::kLoops[shape.first + ci];
                     if (loop.count < 3) continue;
                     std::vector<ImVec2> orig;
                     orig.reserve(loop.count + 1);
                     for (std::uint32_t pi = 0; pi < loop.count; ++pi) {
-                        const auto& pt = FUI::SacredConstellationContours::kPoints[loop.first + pi];
+                        const auto& pt = Ouroboros::ConstellationContours::kPoints[loop.first + pi];
                         orig.push_back({ static_cast<float>(pt.x), static_cast<float>(pt.y) });
                     }
                     orig.push_back(orig.front());
@@ -3586,7 +3586,7 @@ namespace SacredSplitCam
             inline void Outline(ImDrawList* dl, int skill, ImVec2 centre, ImVec2 fit, float alphaMult, float thickness)
             {
                 if (skill < 0 || skill >= 18 || fit.x <= 0.0f || fit.y <= 0.0f) return;
-                const auto& shape = FUI::SacredConstellationContours::kShapes[skill];
+                const auto& shape = Ouroboros::ConstellationContours::kShapes[skill];
                 const float sw = (std::max)(1.0f, static_cast<float>(shape.maxX - shape.minX));
                 const float sh = (std::max)(1.0f, static_cast<float>(shape.maxY - shape.minY));
                 const float sc = (std::min)(fit.x / sw, fit.y / sh);
@@ -3863,8 +3863,8 @@ namespace SacredSplitCam
             const ImU32 nebCol = (sk < 6)  ? IM_COL32(170, 92, 138, 255)
                                : (sk < 12) ? IM_COL32( 86, 178, 146, 255)
                                            : IM_COL32( 74, 152, 198, 255);
-            SarahVFX::Glow(dl, canvCenter, (std::min)(rightW, mapH) * 0.52f, nebCol, 0.36f);
-            SarahVFX::Background(dl, mLo, mHi, 1.0f);
+            OuroborosVFX::Glow(dl, canvCenter, (std::min)(rightW, mapH) * 0.52f, nebCol, 0.36f);
+            OuroborosVFX::Background(dl, mLo, mHi, 1.0f);
 
             const float fitW = (std::max)(80.0f, rightW - 64.0f);
             const float fitH = (std::max)(80.0f, mapH - 44.0f);
@@ -3900,7 +3900,7 @@ namespace SacredSplitCam
                     (std::min)(rightW - 18.0f, starSpanW * 1.24f),
                     (std::min)(mapH - 14.0f, starSpanH * 1.24f)
                 };
-                SarahVFX::Outline(dl, sk, starCent, outlineFit, 0.92f, 1.1f);
+                OuroborosVFX::Outline(dl, sk, starCent, outlineFit, 0.92f, 1.1f);
 
                 const int sel = std::clamp(ps.perkIdx, 0, static_cast<int>(tr.nodes.size()) - 1);
 
@@ -3915,7 +3915,7 @@ namespace SacredSplitCam
 
                         const bool bothOwned = (tr.nodes[i].ownedRanks > 0 && tr.nodes[ch].ownedRanks > 0);
                         const bool isAct = treeFocused && (i == sel || ch == sel);
-                        SarahVFX::Connection(dl, sPos[i], sPos[ch], 1.1f, bothOwned, isAct, 1.0f, t,
+                        OuroborosVFX::Connection(dl, sPos[i], sPos[ch], 1.1f, bothOwned, isAct, 1.0f, t,
                             tr.nodes[i].baseID ^ tr.nodes[ch].baseID);
                     }
                 }
@@ -3930,7 +3930,7 @@ namespace SacredSplitCam
                     const ImU32 col = learned ? IM_COL32(255, 218, 153, 255)
                                               : (nd.canUnlock ? IM_COL32(142, 236, 170, 255) : IM_COL32(142, 178, 220, 255));
                     const float sz = isSel ? 6.4f : (learned ? 4.8f : 3.8f);
-                    SarahVFX::Star(dl, sPos[i], sz, col, (learned || nd.canUnlock || isSel) ? 1.0f : 0.85f, t, nd.baseID, learned, isSel);
+                    OuroborosVFX::Star(dl, sPos[i], sz, col, (learned || nd.canUnlock || isSel) ? 1.0f : 0.85f, t, nd.baseID, learned, isSel);
 
                     if (nd.maxRanks > 1) {
                         const int pips = (std::min)(8, nd.maxRanks);
@@ -3961,10 +3961,10 @@ namespace SacredSplitCam
                 }
 
                 if (awakeningShow) {
-                    SarahVFX::Awakening(dl, awakeningPos, 1.15f, static_cast<float>(g_timeSec - ps.unlockPulseAt));
+                    OuroborosVFX::Awakening(dl, awakeningPos, 1.15f, static_cast<float>(g_timeSec - ps.unlockPulseAt));
                 }
             } else {
-                SarahVFX::Outline(dl, sk, canvCenter, { fitW * 0.85f, fitH * 0.85f }, 0.90f, 1.1f);
+                OuroborosVFX::Outline(dl, sk, canvCenter, { fitW * 0.85f, fitH * 0.85f }, 0.90f, 1.1f);
             }
             dl->PopClipRect();
 
@@ -3991,7 +3991,7 @@ namespace SacredSplitCam
             }
             // Centered glowing star pip on the divider line (matching vanilla/reference screenshot!)
             const ImVec2 midPip{ rightX + rightW * 0.5f, lineY };
-            SarahVFX::Glow(dl, midPip, 10.0f, IM_COL32(220, 240, 255, 255), 0.45f);
+            OuroborosVFX::Glow(dl, midPip, 10.0f, IM_COL32(220, 240, 255, 255), 0.45f);
             dl->AddCircleFilled(midPip, 3.2f, IM_COL32(246, 250, 255, 255), 10);
 
             // 3) Lower Band: Centered Perk / Skill Explainer
@@ -4320,8 +4320,8 @@ namespace SacredSplitCam
             if (g_fontSmall) ImGui::PopFont();
         }
 
-        // ---- Sacred Grimoire Colors, Sigils & Dual-Player Magic Book Renderer ----
-        ImU32 SacredSpellColor(SpellSchool sch, int alpha = 255)
+        // ---- Ouroboros Magic Menu Colors, Sigils & Dual-Player Magic Book Renderer ----
+        ImU32 OuroborosSpellColor(SpellSchool sch, int alpha = 255)
         {
             switch (sch) {
             case SpellSchool::kAlteration:  return IM_COL32(112, 194, 151, alpha);
@@ -4335,7 +4335,7 @@ namespace SacredSplitCam
             }
         }
 
-        const char* SacredSpellShortLabel(SpellSchool sch)
+        const char* OuroborosSpellShortLabel(SpellSchool sch)
         {
             switch (sch) {
             case SpellSchool::kAlteration:  return "ALT";
@@ -4349,7 +4349,7 @@ namespace SacredSplitCam
             }
         }
 
-        const char* SacredSpellFullLabel(SpellSchool sch)
+        const char* OuroborosSpellFullLabel(SpellSchool sch)
         {
             switch (sch) {
             case SpellSchool::kAlteration:  return "ALTERATION";
@@ -4363,7 +4363,7 @@ namespace SacredSplitCam
             }
         }
 
-        void DrawSacredCornerBrackets(ImDrawList* dl, ImVec2 lo, ImVec2 hi, ImU32 col, float len, float thick)
+        void DrawOuroborosCornerBrackets(ImDrawList* dl, ImVec2 lo, ImVec2 hi, ImU32 col, float len, float thick)
         {
             // Top-left
             dl->AddLine(lo, { lo.x + len, lo.y }, col, thick);
@@ -4379,7 +4379,7 @@ namespace SacredSplitCam
             dl->AddLine(hi, { hi.x, hi.y - len }, col, thick);
         }
 
-        void DrawSacredSchoolSigil(ImDrawList* dl, ImVec2 c, float r, SpellSchool sch, ImU32 col, float timeSec)
+        void DrawOuroborosSchoolSigil(ImDrawList* dl, ImVec2 c, float r, SpellSchool sch, ImU32 col, float timeSec)
         {
             const float spin = timeSec * 0.45f;
             dl->AddCircle(c, r * 0.92f, (col & 0x00FFFFFFu) | 0x90000000u, 24, 1.4f);
@@ -4430,7 +4430,7 @@ namespace SacredSplitCam
                 break;
             }
             case SpellSchool::kAlteration: {
-                // Sacred diamond shield + inner bar
+                // Ouroboros diamond shield + inner bar
                 ImVec2 pts[4] = {
                     { c.x, c.y - r * 0.68f },
                     { c.x + r * 0.56f, c.y },
@@ -4475,8 +4475,8 @@ namespace SacredSplitCam
             }
         }
 
-        // Two-pane per-player Sacred Grimoire UI (Left: School Filter + Spell List, Right: Deep-Cosmos Spell Preview + Stats + Hands)
-        void DrawSacredGrimoire(ImDrawList* dl, float cx, float cy, float cw, float ch, int pid, PlayerUIState& ps)
+        // Two-pane per-player Ouroboros Magic Menu UI (Left: School Filter + Spell List, Right: Deep-Cosmos Spell Preview + Stats + Hands)
+        void DrawOuroborosMagicMenu(ImDrawList* dl, float cx, float cy, float cw, float ch, int pid, PlayerUIState& ps)
         {
             const ImU32 accent   = PlayerAccent(pid);
             const ImU32 fill     = PlayerFill(pid);
@@ -4520,7 +4520,7 @@ namespace SacredSplitCam
             for (int si = 0; si < static_cast<int>(SpellSchool::kCount); ++si) {
                 const auto sch = static_cast<SpellSchool>(si);
                 const bool active = (ps.spellSchool == sch);
-                const ImU32 sCol = SacredSpellColor(sch);
+                const ImU32 sCol = OuroborosSpellColor(sch);
                 const int row = si / 4;
                 const int col = si % 4;
                 const float px0 = cx + 8.0f + static_cast<float>(col) * (pw4 + plaqueGap);
@@ -4528,7 +4528,7 @@ namespace SacredSplitCam
                 const ImVec2 plo{ px0, py0 }, phi{ px0 + pw4, py0 + plaqueH };
                 dl->AddRectFilled(plo, phi, active ? IM_COL32(34, 44, 38, 245) : IM_COL32(18, 22, 20, 215), 3.0f);
                 dl->AddRect(plo, phi, active ? sCol : IM_COL32(96, 102, 92, 95), 3.0f, 0, active ? 1.6f : 1.0f);
-                const char* sTxt = SacredSpellShortLabel(sch);
+                const char* sTxt = OuroborosSpellShortLabel(sch);
                 const ImVec2 tsz = ImGui::CalcTextSize(sTxt);
                 dl->AddText({ px0 + (pw4 - tsz.x) * 0.5f, py0 + (plaqueH - tsz.y) * 0.5f },
                     active ? IM_COL32(246, 236, 206, 255) : muted, sTxt);
@@ -4556,7 +4556,7 @@ namespace SacredSplitCam
                 const auto& sp = ps.spells[filt[idx]];
                 const bool sel = (idx == ps.selSpell);
                 const bool isEq = (sp.eqLeft || sp.eqRight || sp.eqVoice);
-                const ImU32 sCol = SacredSpellColor(sp.school);
+                const ImU32 sCol = OuroborosSpellColor(sp.school);
                 const float ry = listTop + vi * stride;
                 const ImVec2 rlo{ cx + 6.0f, ry }, rhi{ cx + leftW - 10.0f, ry + rowH };
 
@@ -4569,7 +4569,7 @@ namespace SacredSplitCam
                     dl->AddLine({ rlo.x + 6.0f, rhi.y + 1.0f }, { rhi.x - 6.0f, rhi.y + 1.0f }, IM_COL32(122, 111, 88, 60), 1.0f);
                 }
 
-                DrawSacredSchoolSigil(dl, { rlo.x + 20.0f, ry + rowH * 0.5f }, 13.0f, sp.school, sCol, sel ? tSec : 0.0f);
+                DrawOuroborosSchoolSigil(dl, { rlo.x + 20.0f, ry + rowH * 0.5f }, 13.0f, sp.school, sCol, sel ? tSec : 0.0f);
 
                 const char* hTag = sp.eqVoice ? "V"
                                  : (sp.eqLeft && sp.eqRight) ? "L/R"
@@ -4591,7 +4591,7 @@ namespace SacredSplitCam
                 dl->PushClipRect({ tagEndX, ry }, { rhi.x - costW, rhi.y }, true);
                 dl->AddText({ tagEndX, ry + 5.0f }, isEq ? accent : (sel ? gold : silver), sp.name.c_str());
                 if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-                std::string sub = std::string(SacredSpellFullLabel(sp.school)) + " / " + (sp.rankName.empty() ? "Spell" : sp.rankName);
+                std::string sub = std::string(OuroborosSpellFullLabel(sp.school)) + " / " + (sp.rankName.empty() ? "Spell" : sp.rankName);
                 dl->AddText({ tagEndX, ry + 26.0f }, muted, sub.c_str());
                 if (g_fontSmall) ImGui::PopFont();
                 dl->PopClipRect();
@@ -4652,16 +4652,16 @@ namespace SacredSplitCam
                 IM_COL32(12, 24, 28, 250), IM_COL32(7, 16, 20, 250));
             dl->AddRect(pLo, pHi, Pal::kBorder, 5.0f, 0, 1.1f);
             dl->PushClipRect({ pLo.x + 2.0f, pLo.y + 2.0f }, { pHi.x - 2.0f, pHi.y - 2.0f }, true);
-            SarahVFX::Background(dl, pLo, pHi, 1.0f);
+            OuroborosVFX::Background(dl, pLo, pHi, 1.0f);
 
             const ImVec2 medC{ rightX + rightW * 0.5f, cy + previewH * 0.5f };
             if (count > 0) {
                 const auto& sp = ps.spells[filt[ps.selSpell]];
-                const ImU32 sCol = SacredSpellColor(sp.school);
+                const ImU32 sCol = OuroborosSpellColor(sp.school);
                 const float medR = std::clamp(previewH * 0.34f, 34.0f, 62.0f);
 
                 // Radial elemental nebula behind Arcane Medallion
-                SarahVFX::Glow(dl, medC, medR * 2.2f, sCol, 0.45f);
+                OuroborosVFX::Glow(dl, medC, medR * 2.2f, sCol, 0.45f);
                 dl->AddCircleFilled(medC, medR + 6.0f, IM_COL32(4, 7, 10, 245), 44);
                 dl->AddCircleFilled(medC, medR, (sCol & 0x00FFFFFFu) | 0x2C000000u, 36);
                 for (int arc = 0; arc < 2; ++arc) {
@@ -4669,7 +4669,7 @@ namespace SacredSplitCam
                     dl->PathStroke(goldLine, 0, 2.2f);
                 }
                 dl->AddCircle(medC, medR - 3.0f, (sCol & 0x00FFFFFFu) | 0xB0000000u, 32, 1.6f);
-                DrawSacredSchoolSigil(dl, medC, medR * 0.72f, sp.school, sCol, tSec);
+                DrawOuroborosSchoolSigil(dl, medC, medR * 0.72f, sp.school, sCol, tSec);
             }
             dl->PopClipRect();
 
@@ -4703,11 +4703,11 @@ namespace SacredSplitCam
                 char metaLine[96];
                 if (validCost) {
                     std::snprintf(metaLine, sizeof(metaLine), "%s  •  %s  •  %.0f MAGICKA%s",
-                        SacredSpellFullLabel(sp.school), sp.rankName.empty() ? "Spell" : sp.rankName.c_str(),
+                        OuroborosSpellFullLabel(sp.school), sp.rankName.empty() ? "Spell" : sp.rankName.c_str(),
                         sp.cost, sp.isConcentration ? "/SEC" : "");
                 } else {
                     std::snprintf(metaLine, sizeof(metaLine), "%s  •  %s",
-                        SacredSpellFullLabel(sp.school), sp.isShout ? "Voice Shout" : "Power");
+                        OuroborosSpellFullLabel(sp.school), sp.isShout ? "Voice Shout" : "Power");
                 }
                 const auto mlsz = ImGui::CalcTextSize(metaLine);
                 dl->AddText({ rightX + (std::max)(pad, (rightW - mlsz.x) * 0.5f), curY },
@@ -4967,9 +4967,9 @@ namespace SacredSplitCam
                 return;
             }
 
-            // ---- MAGIC TAB (Faithful Dual-Player Sacred Grimoire!) ----
+            // ---- MAGIC TAB (Faithful Dual-Player Ouroboros Magic Menu!) ----
             if (ps.tab == MenuTab::kMagic) {
-                DrawSacredGrimoire(dl, cx, cy, cw, ch, pid, ps);
+                DrawOuroborosMagicMenu(dl, cx, cy, cw, ch, pid, ps);
                 dl->PopClipRect();
                 return;
             }

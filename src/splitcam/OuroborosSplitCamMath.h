@@ -4,9 +4,9 @@
 #include <array>
 #include <cmath>
 
-// Pure engine-free math for SacredSplitCam (dual-camera vertical split-screen for ALYSLC).
-// Tested directly by SacredSplitCamTests.exe with zero engine dependencies.
-namespace SacredSplitCam::Math
+// Pure engine-free math for OuroborosSplitCam (dual-camera vertical split-screen for ALYSLC).
+// Tested directly by OuroborosSplitCamTests.exe with zero engine dependencies.
+namespace OuroborosSplitCam::Math
 {
     inline constexpr float kPi    = 3.14159265358979323846f;
     inline constexpr float kTwoPi = 6.28318530717958647692f;

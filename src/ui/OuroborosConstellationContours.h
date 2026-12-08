@@ -4,7 +4,7 @@
 // Only collinear vertices are removed. Source originals and hashes ship with AIO.
 #include <cstdint>
 #include <cstddef>
-namespace FUI::SacredConstellationContours {
+namespace Ouroboros::ConstellationContours {
 struct Pixel { std::int16_t x,y; };
 struct Loop { std::uint32_t first,count; };
 struct Shape { const char* file; std::uint32_t first,count; std::int16_t minX,minY,maxX,maxY; };

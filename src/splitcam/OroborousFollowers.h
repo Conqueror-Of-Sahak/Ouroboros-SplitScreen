@@ -7,7 +7,7 @@ namespace SKSE
     class SerializationInterface;
 }
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     // Native multi-follower manager (default up to 3 vanilla followers for P1,
     // full dialogue support for both P1 and P2, zero-ESP-edit, and automatic

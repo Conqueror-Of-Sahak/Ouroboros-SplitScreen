@@ -33,8 +33,8 @@ FetchContent_MakeAvailable(CommonLibSSE)
 add_library(Ouroboros SHARED
     src/PCH.h
     src/api/ALYSLC_API.h
-    src/ui/SacredConstellationContours.h
-    src/splitcam/SacredSplitCamMath.h
+    src/ui/OuroborosConstellationContours.h
+    src/splitcam/OuroborosSplitCamMath.h
     src/splitcam/SplitCompositorDX11.h
     src/splitcam/SplitCompositorDX11.cpp
     src/splitcam/OroborousLobby.h
@@ -65,9 +65,9 @@ target_link_libraries(Ouroboros PRIVATE
 )
 
 # --- Engine-free Unit Tests ---
-add_executable(SacredSplitCamTests tests/SacredSplitCamTests.cpp)
-target_compile_features(SacredSplitCamTests PRIVATE cxx_std_20)
-target_include_directories(SacredSplitCamTests PRIVATE src)
+add_executable(OuroborosSplitCamTests tests/OuroborosSplitCamTests.cpp)
+target_compile_features(OuroborosSplitCamTests PRIVATE cxx_std_20)
+target_include_directories(OuroborosSplitCamTests PRIVATE src)
 if(MSVC)
-    target_compile_options(SacredSplitCamTests PRIVATE /UNDEBUG)
+    target_compile_options(OuroborosSplitCamTests PRIVATE /UNDEBUG)
 endif()

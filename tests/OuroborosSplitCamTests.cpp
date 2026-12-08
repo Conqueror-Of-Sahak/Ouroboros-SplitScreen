@@ -1,4 +1,4 @@
-#include "splitcam/SacredSplitCamMath.h"
+#include "splitcam/OuroborosSplitCamMath.h"
 
 #include <cassert>
 #include <cmath>
@@ -6,7 +6,7 @@
 
 namespace
 {
-    namespace M = SacredSplitCam::Math;
+    namespace M = OuroborosSplitCam::Math;
 
     bool Near(float a, float b, float eps = 1e-4f)
     {
@@ -179,6 +179,6 @@ int main()
     TestALYSCLStickYawCompensation();
     TestTDMP1StickYawCompensation();
     TestOrbitCameraAndCollision();
-    std::printf("SacredSplitCamTests: ALL FRUSTUM, BASIS, STICK-YAW & ORBIT TESTS PASSED!\n");
+    std::printf("OuroborosSplitCamTests: ALL FRUSTUM, BASIS, STICK-YAW & ORBIT TESTS PASSED!\n");
     return 0;
 }

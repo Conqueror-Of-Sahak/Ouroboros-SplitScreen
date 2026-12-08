@@ -12,7 +12,7 @@ namespace RE
     class TESObjectREFR;
 }
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     struct PadSnapshot
     {
@@ -85,7 +85,7 @@ namespace SacredSplitCam
         // Remove SkyValor follower stat bloat from P2-P4 while keeping vanilla/load-order race attributes intact.
         void NormalizeCoopPlayerAttributes(RE::Actor* a_actor, bool a_force = false);
 
-        // Render slim per-half HUD (top-center compass + Sarah-palette bars + Quick-Flask + equipped pills)
+        // Render slim per-half HUD (top-center compass + Ouroboros-palette bars + Quick-Flask + equipped pills)
         // and any open per-half Oroborous menus onto the backbuffer.
         void RenderFrame(const FrameRenderInfo& a_info);
 

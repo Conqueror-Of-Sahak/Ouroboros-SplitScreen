@@ -1,7 +1,7 @@
 #include "PCH.h"
 
 #include "api/ALYSLC_API.h"
-#include "splitcam/SacredSplitCamMath.h"
+#include "splitcam/OuroborosSplitCamMath.h"
 #include "splitcam/SplitCompositorDX11.h"
 #include "splitcam/SplitSlimUI.h"
 #include "splitcam/OroborousLobby.h"
@@ -24,7 +24,7 @@
 
 namespace
 {
-    namespace M = SacredSplitCam::Math;
+    namespace M = OuroborosSplitCam::Math;
 
     // ---- Dynamic XInput Raw Struct (matches xinput1_4.dll ABI) --------------
     struct XInputGamepadRaw
@@ -49,7 +49,7 @@ namespace
     constexpr std::uint16_t kPadLThumb = 0x0040;
     constexpr std::uint16_t kPadRThumb = 0x0080;
 
-    // ---- INI Configuration (Data\SKSE\Plugins\SacredSplitCam.ini) -----------
+    // ---- INI Configuration (Data\SKSE\Plugins\OuroborosSplitCam.ini) -----------
     struct SplitCamSettings
     {
         bool  enabledByDefault{ true };
@@ -71,10 +71,6 @@ namespace
     void LoadOrCreateIni()
     {
         std::filesystem::path iniPath = "Data\\SKSE\\Plugins\\Oroborous.ini";
-        const std::filesystem::path legacyIni = "Data\\SKSE\\Plugins\\SacredSplitCam.ini";
-        if (!std::filesystem::exists(iniPath) && std::filesystem::exists(legacyIni)) {
-            iniPath = legacyIni;
-        }
         if (!std::filesystem::exists(iniPath)) {
             std::error_code ec;
             std::filesystem::create_directories(iniPath.parent_path(), ec);
@@ -93,7 +89,7 @@ namespace
                     << "bSwapSides = 0\n"
                     << "; Automatically suppresses vanilla TAA while split-screen is active to prevent alternating-frame ghosting\n"
                     << "bDisableTAAInSplitScreen = 1\n"
-                    << "; Automatically hides vanilla centered HUD while split-screen is active so per-half HUD (top compass + slim Sarah bars) shines\n"
+                    << "; Automatically hides vanilla centered HUD while split-screen is active so per-half HUD (top compass + slim Ouroboros bars) shines\n"
                     << "bHideVanillaHUDInSplit = 1\n"
                     << "fSeamPixels = 2.0\n\n"
                     << "[Camera]\n"
@@ -236,7 +232,7 @@ namespace
         return nullptr;
     }
 
-    // Returns true ONLY during live 2-player co-op gameplay (or while Sarah's Split Sacred UI is open!).
+    // Returns true ONLY during live 2-player co-op gameplay (or while Ouroboros Split UI is open!).
     // Automatically drops cleanly back to full-screen during MainMenu, Loading, Map, Journal, Dialogue, Crafting, etc.
     // NOTE: Do NOT include FaderMenu here — Skyrim keeps "Fader Menu" permanently open at alpha=0 during all gameplay!
     bool ShouldSplitScreenNow()
@@ -385,7 +381,7 @@ namespace
         g_needSeedBoth = true;
         if (!next) {
             g_resetCompositorPending.store(true, std::memory_order_relaxed);
-            SacredSplitCam::SplitSlimUI::Get().CloseAll();
+            OuroborosSplitCam::SplitSlimUI::Get().CloseAll();
         }
         logger::info("[SplitCam] Split-Screen Camera {} (via {})", next ? "ENABLED" : "DISABLED", a_source);
         const char* msg = next
@@ -473,7 +469,7 @@ namespace
             if (res == ERROR_SUCCESS) {
                 g_lastLobbyPollSec[a_userIndex].store(SteadyNowSecMain(), std::memory_order_relaxed);
             } else {
-                SacredSplitCam::OroborousLobby::Get().SetPortConnected(static_cast<int>(a_userIndex), false);
+                OuroborosSplitCam::OroborousLobby::Get().SetPortConnected(static_cast<int>(a_userIndex), false);
             }
         }
         if (res != ERROR_SUCCESS || !a_state || a_userIndex >= 4) {
@@ -516,12 +512,12 @@ namespace
                 XInputGamepadRaw skyrimOut = raw;
 
                 // 0. Oroborous Main Menu / Controller Side-Select Lobby (highest priority when open, or [Y] on MainMenu!)
-                const bool mainMenuNow = SacredSplitCam::OroborousLobby::Get().IsMainMenuOpen();
-                SacredSplitCam::PadSnapshot lobbySnap{
+                const bool mainMenuNow = OuroborosSplitCam::OroborousLobby::Get().IsMainMenuOpen();
+                OuroborosSplitCam::PadSnapshot lobbySnap{
                     raw.wButtons, raw.bLeftTrigger, raw.bRightTrigger,
                     raw.sThumbLX, raw.sThumbLY, raw.sThumbRX, raw.sThumbRY
                 };
-                if (SacredSplitCam::OroborousLobby::Get().ProcessRawPad(
+                if (OuroborosSplitCam::OroborousLobby::Get().ProcessRawPad(
                         static_cast<int>(a_userIndex), lobbySnap, mainMenuNow, splitNow)) {
                     alyslcOut = {};
                     skyrimOut = {};
@@ -555,7 +551,7 @@ namespace
                         if ((raw.wButtons & 0x1000) != 0) {
                             g_lastActivatePressSec[pid].store(SteadyNowSecMain(), std::memory_order_relaxed);
                         }
-                        SacredSplitCam::PadSnapshot padSnap{
+                        OuroborosSplitCam::PadSnapshot padSnap{
                             raw.wButtons,
                             raw.bLeftTrigger,
                             raw.bRightTrigger,
@@ -565,9 +561,9 @@ namespace
                             raw.sThumbRY
                         };
                         const bool charCreatorConsumed =
-                            SacredSplitCam::OroborousCharCreator::Get().ProcessPadInput(pid, padSnap, true);
+                            OuroborosSplitCam::OroborousCharCreator::Get().ProcessPadInput(pid, padSnap, true);
                         const bool slimMenuConsumed = charCreatorConsumed ||
-                            SacredSplitCam::SplitSlimUI::Get().ProcessPadInput(pid, padSnap, true, s_hasSkyrimSouls);
+                            OuroborosSplitCam::SplitSlimUI::Get().ProcessPadInput(pid, padSnap, true, s_hasSkyrimSouls);
 
                         XInputGamepadRaw san{};
                         san.wButtons      = padSnap.buttons;
@@ -773,13 +769,13 @@ namespace
                     if (btn->GetIDCode() == 0x42) {
                         ToggleSplitScreen("F8");
                     } else if (btn->GetIDCode() == 0x43) {
-                        SacredSplitCam::OroborousLobby::Get().ToggleLobby();
+                        OuroborosSplitCam::OroborousLobby::Get().ToggleLobby();
                     } else if (btn->GetIDCode() == 0x44) {
-                        if (SacredSplitCam::OroborousCharCreator::Get().IsAnyOpen()) {
-                            SacredSplitCam::OroborousCharCreator::Get().CloseAll();
+                        if (OuroborosSplitCam::OroborousCharCreator::Get().IsAnyOpen()) {
+                            OuroborosSplitCam::OroborousCharCreator::Get().CloseAll();
                         } else if (g_splitActiveThisFrame.load(std::memory_order_relaxed)) {
-                            SacredSplitCam::SplitSlimUI::Get().CloseAll();
-                            SacredSplitCam::OroborousCharCreator::Get().OpenForBoth();
+                            OuroborosSplitCam::SplitSlimUI::Get().CloseAll();
+                            OuroborosSplitCam::OroborousCharCreator::Get().OpenForBoth();
                         }
                     } else if (btn->GetIDCode() == 0x41) {
                         const bool next = !g_doublePass.load();
@@ -830,7 +826,7 @@ namespace
             }
 
             // Allow previously approved vote activation straight through
-            if (SacredSplitCam::SplitSlimUI::Get().IsDoorApprovedForBypass(a_targetRef->GetFormID())) {
+            if (OuroborosSplitCam::SplitSlimUI::Get().IsDoorApprovedForBypass(a_targetRef->GetFormID())) {
                 return func(a_this, a_targetRef, a_activatorRef, a_arg3, a_object, a_targetCount);
             }
 
@@ -881,7 +877,7 @@ namespace
                 destLabel = (dn && *dn) ? dn : "Next Area";
             }
 
-            if (SacredSplitCam::SplitSlimUI::Get().OnLoadDoorActivated(pid, a_targetRef, destLabel.c_str())) {
+            if (OuroborosSplitCam::SplitSlimUI::Get().OnLoadDoorActivated(pid, a_targetRef, destLabel.c_str())) {
                 return func(a_this, a_targetRef, p1, a_arg3, a_object, a_targetCount);
             }
             return false;
@@ -919,7 +915,7 @@ namespace
 
             // 1. Suppress duplicate vanilla/ALYSLC RaceSexMenu once during seamless New-Game Split Char Creator
             if (a_event->menuName == RE::RaceSexMenu::MENU_NAME) {
-                if (SacredSplitCam::OroborousLobby::Get().ConsumeStartupRaceMenuSuppression()) {
+                if (OuroborosSplitCam::OroborousLobby::Get().ConsumeStartupRaceMenuSuppression()) {
                     mq->AddMessage(RE::RaceSexMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                     logger::info("[SplitCam] Suppressed initial startup RaceSexMenu once (Alternate Start advancing to Stage 10; Oroborous Split Char Creator queued)");
                 }
@@ -1007,7 +1003,7 @@ namespace
                     const auto cmode = RE::ContainerMenu::GetContainerMode();
                     const bool isSteal = (cmode == RE::ContainerMenu::ContainerMode::kSteal ||
                                           cmode == RE::ContainerMenu::ContainerMode::kPickpocket);
-                    SacredSplitCam::SplitSlimUI::Get().OpenContainerForPlayer(pid, refPtr.get(), isSteal, false);
+                    OuroborosSplitCam::SplitSlimUI::Get().OpenContainerForPlayer(pid, refPtr.get(), isSteal, false);
                     mq->AddMessage(RE::ContainerMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                     logger::info("[SplitCam] Intercepted ContainerMenu ('{}', pid={}, steal={}) -> Oroborous Grid Loot UI",
                         refPtr->GetDisplayFullName() ? refPtr->GetDisplayFullName() : "Container", pid, isSteal);
@@ -1022,25 +1018,25 @@ namespace
                     const int pid = pickOwnerPID(refPtr.get());
                     auto* partner = GetCoopActor(1 - pid);
                     if (refPtr && partner && refPtr->GetFormID() == partner->GetFormID()) {
-                        SacredSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(pid, 0);
+                        OuroborosSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(pid, 0);
                     } else if (refPtr) {
-                        SacredSplitCam::SplitSlimUI::Get().OpenContainerForPlayer(pid, refPtr.get(), false, true);
+                        OuroborosSplitCam::SplitSlimUI::Get().OpenContainerForPlayer(pid, refPtr.get(), false, true);
                     } else {
-                        SacredSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(pid, 0);
+                        OuroborosSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(pid, 0);
                     }
                     mq->AddMessage(RE::GiftMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                     logger::info("[SplitCam] Intercepted GiftMenu (pid={}) -> Oroborous Grid Inventory", pid);
                 }
             }
-            // 4. Replace vanilla fullscreen MagicMenu with that player's OWN per-half Sacred Grimoire (instant, no vote)
+            // 4. Replace vanilla fullscreen MagicMenu with that player's OWN per-half Ouroboros Magic Menu (instant, no vote)
             else if (a_event->menuName == RE::MagicMenu::MENU_NAME) {
                 const int ownerPid = (g_api3 && g_api3->GetMenuControlPID() == 1) ? 1 : 0;
                 mq->AddMessage(RE::MagicMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                 if (auto* ui = RE::UI::GetSingleton(); ui && ui->IsMenuOpen(RE::TweenMenu::MENU_NAME)) {
                     mq->AddMessage(RE::TweenMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                 }
-                SacredSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(ownerPid, 1);
-                logger::info("[SplitCam] Intercepted MagicMenu (pid={}) -> P{} Sacred Grimoire", ownerPid, ownerPid + 1);
+                OuroborosSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(ownerPid, 1);
+                logger::info("[SplitCam] Intercepted MagicMenu (pid={}) -> P{} Ouroboros Magic Menu", ownerPid, ownerPid + 1);
             }
             // 5. Replace vanilla fullscreen InventoryMenu with that player's OWN per-half Grid Inventory (instant, no vote)
             else if (a_event->menuName == RE::InventoryMenu::MENU_NAME) {
@@ -1049,18 +1045,18 @@ namespace
                 if (auto* ui = RE::UI::GetSingleton(); ui && ui->IsMenuOpen(RE::TweenMenu::MENU_NAME)) {
                     mq->AddMessage(RE::TweenMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                 }
-                SacredSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(ownerPid, 0);
+                OuroborosSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(ownerPid, 0);
                 logger::info("[SplitCam] Intercepted InventoryMenu (pid={}) -> P{} Grid Inventory", ownerPid, ownerPid + 1);
             }
             // 6. Intercept direct MapMenu opens (e.g. keyboard 'M' or TweenMenu -> Map) -> World Map Co-op Vote
             else if (a_event->menuName == RE::MapMenu::MENU_NAME) {
-                if (!SacredSplitCam::SplitSlimUI::Get().IsMapApprovedForBypass()) {
+                if (!OuroborosSplitCam::SplitSlimUI::Get().IsMapApprovedForBypass()) {
                     const int ownerPid = (g_api3 && g_api3->GetMenuControlPID() == 1) ? 1 : 0;
                     mq->AddMessage(RE::MapMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                     if (auto* ui = RE::UI::GetSingleton(); ui && ui->IsMenuOpen(RE::TweenMenu::MENU_NAME)) {
                         mq->AddMessage(RE::TweenMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
                     }
-                    SacredSplitCam::SplitSlimUI::Get().OnWorldMapRequested(ownerPid);
+                    OuroborosSplitCam::SplitSlimUI::Get().OnWorldMapRequested(ownerPid);
                     logger::info("[SplitCam] Intercepted MapMenu (pid={}) -> World Map Co-op Vote", ownerPid);
                 }
             }
@@ -1088,10 +1084,10 @@ namespace
             const RE::FormID curCell = actor->GetParentCell() ? actor->GetParentCell()->GetFormID() : 0u;
             const bool cellChanged = (curCell != 0u && s_lastCellID[pid] != 0u && curCell != s_lastCellID[pid]);
             if (curCell != 0u) s_lastCellID[pid] = curCell;
-            const bool manualReset = SacredSplitCam::SplitSlimUI::Get().ConsumeCameraResetRequest(pid);
+            const bool manualReset = OuroborosSplitCam::SplitSlimUI::Get().ConsumeCameraResetRequest(pid);
 
             M::Vec3 piv{}, desired{};
-            const auto ccPose = SacredSplitCam::OroborousCharCreator::Get().GetCameraPose(pid);
+            const auto ccPose = OuroborosSplitCam::OroborousCharCreator::Get().GetCameraPose(pid);
             {
                 std::scoped_lock lk(g_camMutex);
                 auto& cam = g_cams[pid];
@@ -1268,7 +1264,7 @@ namespace
     void RunSplitRenderWorld(RE::Main* a_this, bool a_arg2, REL::Relocation<void(RE::Main*, bool)>& a_orig)
     {
         if (g_resetCompositorPending.exchange(false, std::memory_order_relaxed)) {
-            SacredSplitCam::SplitCompositorDX11::Get().ResetTextures();
+            OuroborosSplitCam::SplitCompositorDX11::Get().ResetTextures();
         }
         const bool split = ShouldSplitScreenNow();
         g_splitActiveThisFrame.store(split, std::memory_order_relaxed);
@@ -1295,7 +1291,7 @@ namespace
             bool capturedLeft = false;
             if (auto* rData = RE::BSGraphics::Renderer::GetRendererDataSingleton()) {
                 if (rData->forwarder && rData->context && rData->renderWindows[0].swapChain) {
-                    capturedLeft = SacredSplitCam::SplitCompositorDX11::Get().CaptureOnly(
+                    capturedLeft = OuroborosSplitCam::SplitCompositorDX11::Get().CaptureOnly(
                         reinterpret_cast<ID3D11Device*>(rData->forwarder),
                         reinterpret_cast<ID3D11DeviceContext*>(rData->context),
                         reinterpret_cast<IDXGISwapChain*>(rData->renderWindows[0].swapChain),
@@ -1376,7 +1372,7 @@ namespace
     };
 
     // Runs RIGHT AFTER 3D World Post-Processing writes to SwapChain BackBuffer
-    // and RIGHT BEFORE Scaleform HUD & Sarah's Split Sacred UI render!
+    // and RIGHT BEFORE Scaleform HUD & Ouroboros Split UI render!
     struct DrawInterfaceStartHook
     {
         static void thunk(std::int64_t a_ui)
@@ -1392,7 +1388,7 @@ namespace
             if (split && rData && rData->forwarder && rData->context && rData->renderWindows[0].swapChain) {
                 const int slot = g_activeViewSlot.load(std::memory_order_relaxed);
                 const bool seed = g_needSeedBoth;
-                if (SacredSplitCam::SplitCompositorDX11::Get().CaptureAndComposite(
+                if (OuroborosSplitCam::SplitCompositorDX11::Get().CaptureAndComposite(
                         reinterpret_cast<ID3D11Device*>(rData->forwarder),
                         reinterpret_cast<ID3D11DeviceContext*>(rData->context),
                         reinterpret_cast<IDXGISwapChain*>(rData->renderWindows[0].swapChain),
@@ -1411,28 +1407,28 @@ namespace
 
             // Poll all 4 XInput ports for live presence + Lobby input (Skyrim only polls XInput 0 on MainMenu,
             // and unassigned 3P/4P ports aren't polled in gameplay unless we check them here!)
-            if (SacredSplitCam::OroborousLobby::Get().IsMainMenuOpen() ||
-                SacredSplitCam::OroborousLobby::Get().IsLobbyOpen()) {
+            if (OuroborosSplitCam::OroborousLobby::Get().IsMainMenuOpen() ||
+                OuroborosSplitCam::OroborousLobby::Get().IsLobbyOpen()) {
                 if (auto pollFn = g_origSkyrimXInput ? g_origSkyrimXInput : g_origAlyslcXInput) {
-                    const bool mm = SacredSplitCam::OroborousLobby::Get().IsMainMenuOpen();
-                    const bool lb = SacredSplitCam::OroborousLobby::Get().IsLobbyOpen();
+                    const bool mm = OuroborosSplitCam::OroborousLobby::Get().IsMainMenuOpen();
+                    const bool lb = OuroborosSplitCam::OroborousLobby::Get().IsLobbyOpen();
                     const double nowS = SteadyNowSecMain();
                     for (DWORD ci = 0; ci < 4; ++ci) {
                         XInputStateRaw st{};
                         const bool conn = (pollFn(ci, &st) == ERROR_SUCCESS);
-                        SacredSplitCam::OroborousLobby::Get().SetPortConnected(static_cast<int>(ci), conn);
+                        OuroborosSplitCam::OroborousLobby::Get().SetPortConnected(static_cast<int>(ci), conn);
                         if (conn && lb && (nowS - g_lastLobbyPollSec[ci].load(std::memory_order_relaxed)) > 0.012) {
-                            SacredSplitCam::PadSnapshot ps{
+                            OuroborosSplitCam::PadSnapshot ps{
                                 st.Gamepad.wButtons, st.Gamepad.bLeftTrigger, st.Gamepad.bRightTrigger,
                                 st.Gamepad.sThumbLX, st.Gamepad.sThumbLY, st.Gamepad.sThumbRX, st.Gamepad.sThumbRY
                             };
-                            SacredSplitCam::OroborousLobby::Get().ProcessRawPad(static_cast<int>(ci), ps, mm, split);
+                            OuroborosSplitCam::OroborousLobby::Get().ProcessRawPad(static_cast<int>(ci), ps, mm, split);
                         }
                     }
                 }
             }
 
-            // Render Slim Modernized Split HUD (top-center compass + Sarah bars), Per-Half Menus,
+            // Render Slim Modernized Split HUD (top-center compass + Ouroboros bars), Per-Half Menus,
             // Simultaneous Split Character Creator, & Oroborous Main Menu / P1-P4 Lobby on top!
             if (rData && rData->forwarder && rData->context && rData->renderWindows[0].swapChain) {
                 float yaw1 = 0.0f, yaw2 = 0.0f;
@@ -1441,7 +1437,7 @@ namespace
                     yaw1 = g_cams[0].yaw;
                     yaw2 = g_cams[1].yaw;
                 }
-                SacredSplitCam::FrameRenderInfo fi{};
+                OuroborosSplitCam::FrameRenderInfo fi{};
                 fi.device         = reinterpret_cast<ID3D11Device*>(rData->forwarder);
                 fi.context        = reinterpret_cast<ID3D11DeviceContext*>(rData->context);
                 fi.swapChain      = reinterpret_cast<IDXGISwapChain*>(rData->renderWindows[0].swapChain);
@@ -1453,7 +1449,7 @@ namespace
                 fi.doublePassMode = g_doublePass.load(std::memory_order_relaxed);
                 fi.camYawP1       = yaw1;
                 fi.camYawP2       = yaw2;
-                SacredSplitCam::SplitSlimUI::Get().RenderFrame(fi);
+                OuroborosSplitCam::SplitSlimUI::Get().RenderFrame(fi);
             }
         }
         static inline REL::Relocation<decltype(thunk)> func;
@@ -1610,14 +1606,14 @@ namespace
         if (a_msg->type == SKSE::MessagingInterface::kPostLoad) {
             PatchAllXInputIATs();
         } else if (a_msg->type == SKSE::MessagingInterface::kPostPostLoad) {
-            SacredSplitCam::OroborousCharCreator::Get().AcquireSkeeInterfaces();
+            OuroborosSplitCam::OroborousCharCreator::Get().AcquireSkeeInterfaces();
         } else if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) {
             EnsureALYSLCApi();
             PatchAllXInputIATs();
             if (auto* dh = RE::TESDataHandler::GetSingleton()) {
                 g_tdmDirMoveGlob = dh->LookupForm<RE::TESGlobal>(0x807, "TrueDirectionalMovement.esp");
             }
-            SacredSplitCam::OroborousFollowers::Get().InitializeOnDataLoaded(g_cfg.maxVanillaFollowers);
+            OuroborosSplitCam::OroborousFollowers::Get().InitializeOnDataLoaded(g_cfg.maxVanillaFollowers);
             if (auto* ui = RE::UI::GetSingleton()) {
                 ui->AddEventSink<RE::MenuOpenCloseEvent>(MenuInterceptSink::GetSingleton());
             }
@@ -1628,7 +1624,7 @@ namespace
             DoorActivateHook::func = doorVtbl.write_vfunc(0x37, &DoorActivateHook::thunk);
             logger::info("[SplitCam] Installed TESObjectDOOR::Activate (vtable 0x37) hook for Co-op Load-Door Travel Voting");
         } else if (a_msg->type == SKSE::MessagingInterface::kPostLoadGame) {
-            SacredSplitCam::OroborousFollowers::Get().OnPostLoadGame();
+            OuroborosSplitCam::OroborousFollowers::Get().OnPostLoadGame();
         } else if (a_msg->type == SKSE::MessagingInterface::kPreLoadGame ||
                    a_msg->type == SKSE::MessagingInterface::kNewGame) {
             std::scoped_lock lk(g_camMutex);
@@ -1636,9 +1632,9 @@ namespace
             g_cams[1].initialized = false;
             g_needSeedBoth = true;
             g_resetCompositorPending.store(true, std::memory_order_relaxed);
-            SacredSplitCam::SplitSlimUI::Get().CloseAll();
-            SacredSplitCam::OroborousCharCreator::Get().CloseAll();
-            SacredSplitCam::OroborousLobby::Get().OnGameLoadOrNewGame(
+            OuroborosSplitCam::SplitSlimUI::Get().CloseAll();
+            OuroborosSplitCam::OroborousCharCreator::Get().CloseAll();
+            OuroborosSplitCam::OroborousLobby::Get().OnGameLoadOrNewGame(
                 a_msg->type == SKSE::MessagingInterface::kNewGame);
         }
     }
@@ -1663,7 +1659,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
     g_doublePass.store(g_cfg.doublePassPerFrame);
 
     InstallRenderHooks();
-    SacredSplitCam::SplitSlimUI::Get().RegisterSerialization();
+    OuroborosSplitCam::SplitSlimUI::Get().RegisterSerialization();
 
     if (auto* msg = SKSE::GetMessagingInterface()) {
         msg->RegisterListener(OnMessage);

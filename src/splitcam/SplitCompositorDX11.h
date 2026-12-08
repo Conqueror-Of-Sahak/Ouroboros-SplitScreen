@@ -6,7 +6,7 @@ struct ID3D11Device;
 struct ID3D11DeviceContext;
 struct IDXGISwapChain;
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     // Zero-allocation steady-state D3D11 compositor for alternating-view split-screen.
     // Captures the finished 3D world from SwapChain buffer 0 into texView[viewIdx]

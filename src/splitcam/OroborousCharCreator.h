@@ -4,7 +4,7 @@
 
 struct ImDrawList;
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     struct PadSnapshot;
 

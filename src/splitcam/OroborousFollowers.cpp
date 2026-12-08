@@ -12,7 +12,7 @@
 #include <mutex>
 #include <vector>
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     namespace
     {

@@ -25,7 +25,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace SacredSplitCam
+namespace OuroborosSplitCam
 {
     namespace
     {
