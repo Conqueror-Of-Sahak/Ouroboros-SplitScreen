@@ -1,6 +1,6 @@
 #include "PCH.h"
 
-#include "splitcam/OroborousLobby.h"
+#include "splitcam/OuroborosLobby.h"
 #include "splitcam/SplitSlimUI.h"
 #include "api/ALYSLC_API.h"
 
@@ -281,7 +281,7 @@ namespace OuroborosSplitCam
         }
 
         // Native Scaleform MainMenu ("StartMenu.swf") injection state
-        constexpr double                 kOroborousSplitScreenMenuIndex = 9999.0;
+        constexpr double                 kOuroborosSplitScreenMenuIndex = 9999.0;
         std::atomic<bool>                g_nativeMenuInjected{ false };
         std::atomic<bool>                g_scaleformSyncInFlight{ false };
         std::atomic<bool>                g_scaleformForceSync{ false };
@@ -299,9 +299,9 @@ namespace OuroborosSplitCam
                 if (!ev.GetMember("entry", &entry) || !entry.IsObject()) return;
                 RE::GFxValue idxVal;
                 if (!entry.GetMember("index", &idxVal) || !idxVal.IsNumber()) return;
-                if (std::abs(idxVal.GetNumber() - kOroborousSplitScreenMenuIndex) < 0.5) {
-                    logger::info("[OroborousLobby] Native MainMenu 'SPLIT SCREEN' selected!");
-                    OroborousLobby::Get().OpenLobbyFromMainMenu();
+                if (std::abs(idxVal.GetNumber() - kOuroborosSplitScreenMenuIndex) < 0.5) {
+                    logger::info("[OuroborosLobby] Native MainMenu 'SPLIT SCREEN' selected!");
+                    OuroborosLobby::Get().OpenLobbyFromMainMenu();
                 }
             }
         };
@@ -398,7 +398,7 @@ namespace OuroborosSplitCam
                         if (auto* slm = RE::BGSSaveLoadManager::GetSingleton()) {
                             slm->PopulateSaveList();
                             if (!slm->LoadMostRecentSaveGame()) {
-                                logger::warn("[OroborousLobby] LoadMostRecentSaveGame returned false; armed for manual Load!");
+                                logger::warn("[OuroborosLobby] LoadMostRecentSaveGame returned false; armed for manual Load!");
                             }
                         }
                     });
@@ -424,7 +424,7 @@ namespace OuroborosSplitCam
                                     RE::GFxValue fadeArg("StartNewGame");
                                     if (menuMc.Invoke("FadeOutAndCall", nullptr, &fadeArg, 1)) {
                                         invoked = true;
-                                        logger::info("[OroborousLobby] Triggered New Game via Menu_mc.FadeOutAndCall('StartNewGame')");
+                                        logger::info("[OuroborosLobby] Triggered New Game via Menu_mc.FadeOutAndCall('StartNewGame')");
                                     }
                                     if (!invoked) {
                                         RE::GFxValue gd;
@@ -435,13 +435,13 @@ namespace OuroborosSplitCam
                                             RE::GFxValue gdArgs[2]{ RE::GFxValue("StartNewGame"), emptyArr };
                                             if (gd.Invoke("call", nullptr, gdArgs, 2)) {
                                                 invoked = true;
-                                                logger::info("[OroborousLobby] Triggered New Game via GameDelegate.call('StartNewGame', [])");
+                                                logger::info("[OuroborosLobby] Triggered New Game via GameDelegate.call('StartNewGame', [])");
                                             }
                                         }
                                     }
                                     if (!invoked && (menuMc.Invoke("UIStartNewGame") || menuMc.Invoke("StartNewGame"))) {
                                         invoked = true;
-                                        logger::info("[OroborousLobby] Triggered New Game via Menu_mc.UIStartNewGame / StartNewGame");
+                                        logger::info("[OuroborosLobby] Triggered New Game via Menu_mc.UIStartNewGame / StartNewGame");
                                     }
                                 }
                                 if (!invoked) {
@@ -449,11 +449,11 @@ namespace OuroborosSplitCam
                                     if (movie->Invoke("_root.Menu_mc.FadeOutAndCall", nullptr, &fadeArg2, 1) ||
                                         movie->Invoke("_root.Menu_mc.StartNewGame", nullptr, nullptr, 0)) {
                                         invoked = true;
-                                        logger::info("[OroborousLobby] Triggered New Game via fallback _root.Menu_mc invoke");
+                                        logger::info("[OuroborosLobby] Triggered New Game via fallback _root.Menu_mc invoke");
                                     }
                                 }
                                 if (!invoked) {
-                                    logger::warn("[OroborousLobby] All Scaleform StartNewGame tiers failed; user can click NEW with Co-op armed.");
+                                    logger::warn("[OuroborosLobby] All Scaleform StartNewGame tiers failed; user can click NEW with Co-op armed.");
                                 }
                             }
                         }
@@ -500,7 +500,7 @@ namespace OuroborosSplitCam
                             g_autoStartEarliestSec = NowSec() + 0.50;
                             return;
                         }
-                        logger::warn("[OroborousLobby] __CanStartCoop still 0 at deadline; attempting summon anyway.");
+                        logger::warn("[OuroborosLobby] __CanStartCoop still 0 at deadline; attempting summon anyway.");
                     }
 
                     // Collect P1..P(N) assigned XInput ports (based on player's chosen slot/order!)
@@ -572,8 +572,8 @@ namespace OuroborosSplitCam
                     }
 
                     if (coopActors.size() < 2) {
-                        logger::error("[OroborousLobby] Failed to locate ALYSLC companion actor in __CoopNPCSummonsList (0x810); use Hold Back + Start fallback.");
-                        RE::SendHUDMessage::ShowHUDMessage("Oroborous: Press Hold Back + Start to summon P2.", nullptr, true);
+                        logger::error("[OuroborosLobby] Failed to locate ALYSLC companion actor in __CoopNPCSummonsList (0x810); use Hold Back + Start fallback.");
+                        RE::SendHUDMessage::ShowHUDMessage("Ouroboros: Press Hold Back + Start to summon P2.", nullptr, true);
                         return;
                     }
                     while (deviceIDs.size() > coopActors.size()) deviceIDs.pop_back();
@@ -600,7 +600,7 @@ namespace OuroborosSplitCam
                         g_autoStartStage2Sec = NowSec() + 0.45;
                     }
 
-                    logger::info("[OroborousLobby] Auto-start Stage 1: InitializeCoopPlayers dispatched for P2 '{}' (0x{:08X}), P1 did={}, P2 did={}",
+                    logger::info("[OuroborosLobby] Auto-start Stage 1: InitializeCoopPlayers dispatched for P2 '{}' (0x{:08X}), P1 did={}, P2 did={}",
                         p2Actor->GetName() ? p2Actor->GetName() : "Companion", p2Actor->GetFormID(), didP1, didP2);
                 });
             }
@@ -635,13 +635,13 @@ namespace OuroborosSplitCam
                     auto* camArgs = RE::MakeFunctionArguments(true);
                     vm->DispatchStaticCall("ALYSLC", "ToggleCoopCamera", camArgs, cb);
 
-                    logger::info("[OroborousLobby] Auto-start Stage 2: ALYSLC co-op session started seamlessly!");
-                    RE::SendHUDMessage::ShowHUDMessage("Oroborous Split-Screen Co-op Started!", nullptr, true);
+                    logger::info("[OuroborosLobby] Auto-start Stage 2: ALYSLC co-op session started seamlessly!");
+                    RE::SendHUDMessage::ShowHUDMessage("Ouroboros Split-Screen Co-op Started!", nullptr, true);
                 });
             }
         }
         // Injects native "SPLIT SCREEN" right into Skyrim's StartMenu.swf MainList (alongside CONTINUE / NEW / LOAD)
-        // and keeps MainList input cleanly paused while the Oroborous Lobby modal is open.
+        // and keeps MainList input cleanly paused while the Ouroboros Lobby modal is open.
         // Strictly dispatched onto Skyrim's Main Thread via SKSE::GetTaskInterface()->AddTask!
         void QueueMainMenuScaleformSync(bool a_mainMenuOpen)
         {
@@ -690,7 +690,7 @@ namespace OuroborosSplitCam
                     return;
                 }
 
-                // Pause native MainList input/selection while Oroborous Lobby overlay is open
+                // Pause native MainList input/selection while Ouroboros Lobby overlay is open
                 const bool lobbyOpen = g_lobbyOpen.load(std::memory_order_relaxed);
                 mainList.SetMember("disableSelection", RE::GFxValue(lobbyOpen));
                 mainList.SetMember("disableInput", RE::GFxValue(lobbyOpen));
@@ -718,7 +718,7 @@ namespace OuroborosSplitCam
                     if (!entryList.GetElement(i, &item) || !item.IsObject()) continue;
                     RE::GFxValue idxVal;
                     if (item.GetMember("index", &idxVal) && idxVal.IsNumber() &&
-                        std::abs(idxVal.GetNumber() - kOroborousSplitScreenMenuIndex) < 0.5) {
+                        std::abs(idxVal.GetNumber() - kOuroborosSplitScreenMenuIndex) < 0.5) {
                         foundIdx = static_cast<std::int32_t>(i);
                         RE::GFxValue txtVal;
                         if (!item.GetMember("text", &txtVal) || !txtVal.IsString() ||
@@ -732,19 +732,19 @@ namespace OuroborosSplitCam
 
                 // Ensure our Scaleform itemPress listener is registered once on menuMc
                 RE::GFxValue existingListener;
-                if (!menuMc.GetMember("_oroborousListener", &existingListener) || !existingListener.IsObject()) {
+                if (!menuMc.GetMember("_ouroborosListener", &existingListener) || !existingListener.IsObject()) {
                     static RE::GPtr<MainListPressHandler> s_pressHandler(new MainListPressHandler());
                     RE::GFxValue listenerObj;
                     movie->CreateObject(&listenerObj);
                     RE::GFxValue fnVal;
                     movie->CreateFunction(&fnVal, s_pressHandler.get());
-                    listenerObj.SetMember("onOroborousPress", fnVal);
-                    menuMc.SetMember("_oroborousListener", listenerObj);
+                    listenerObj.SetMember("onOuroborosPress", fnVal);
+                    menuMc.SetMember("_ouroborosListener", listenerObj);
 
                     RE::GFxValue evArgs[3]{
                         RE::GFxValue("itemPress"),
                         listenerObj,
-                        RE::GFxValue("onOroborousPress")
+                        RE::GFxValue("onOuroborosPress")
                     };
                     mainList.Invoke("addEventListener", nullptr, evArgs, 3);
                 }
@@ -770,7 +770,7 @@ namespace OuroborosSplitCam
                     RE::GFxValue splitEntry;
                     movie->CreateObject(&splitEntry);
                     splitEntry.SetMember("text", RE::GFxValue(desiredLabel));
-                    splitEntry.SetMember("index", RE::GFxValue(kOroborousSplitScreenMenuIndex));
+                    splitEntry.SetMember("index", RE::GFxValue(kOuroborosSplitScreenMenuIndex));
                     splitEntry.SetMember("disabled", RE::GFxValue(false));
                     splitEntry.SetMember("showIcon", RE::GFxValue(false));
 
@@ -785,7 +785,7 @@ namespace OuroborosSplitCam
                     if (hadSel) {
                         mainList.SetMember("selectedIndex", prevSel);
                     }
-                    logger::info("[OroborousLobby] Injected native '{}' option into MainMenu MainList at index {} (total entries={})",
+                    logger::info("[OuroborosLobby] Injected native '{}' option into MainMenu MainList at index {} (total entries={})",
                         desiredLabel, insertIdx, entryList.GetArraySize());
                 }
 
@@ -794,13 +794,13 @@ namespace OuroborosSplitCam
         }
     }
 
-    OroborousLobby& OroborousLobby::Get()
+    OuroborosLobby& OuroborosLobby::Get()
     {
-        static OroborousLobby inst;
+        static OuroborosLobby inst;
         return inst;
     }
 
-    void OroborousLobby::ToggleLobby()
+    void OuroborosLobby::ToggleLobby()
     {
         std::scoped_lock lk(g_lobMtx);
         const bool next = !g_lobbyOpen.load(std::memory_order_relaxed);
@@ -812,7 +812,7 @@ namespace OuroborosSplitCam
         }
     }
 
-    void OroborousLobby::OpenLobbyFromMainMenu()
+    void OuroborosLobby::OpenLobbyFromMainMenu()
     {
         std::scoped_lock lk(g_lobMtx);
         g_lobbyOpen.store(true, std::memory_order_relaxed);
@@ -821,23 +821,23 @@ namespace OuroborosSplitCam
         RefreshHidFamiliesLocked();
     }
 
-    void OroborousLobby::CloseLobby()
+    void OuroborosLobby::CloseLobby()
     {
         g_lobbyOpen.store(false, std::memory_order_relaxed);
         g_scaleformForceSync.store(true, std::memory_order_relaxed);
     }
 
-    bool OroborousLobby::IsLobbyOpen() const
+    bool OuroborosLobby::IsLobbyOpen() const
     {
         return g_lobbyOpen.load(std::memory_order_relaxed);
     }
 
-    bool OroborousLobby::IsMainMenuOpen() const
+    bool OuroborosLobby::IsMainMenuOpen() const
     {
         return g_mainMenuCached.load(std::memory_order_relaxed);
     }
 
-    void OroborousLobby::OnGameLoadOrNewGame(bool a_isNewGame)
+    void OuroborosLobby::OnGameLoadOrNewGame(bool a_isNewGame)
     {
         std::scoped_lock lk(g_lobMtx);
         g_lobbyOpen.store(false, std::memory_order_relaxed);
@@ -863,7 +863,7 @@ namespace OuroborosSplitCam
         }
     }
 
-    void OroborousLobby::TickAutoStartCoop(bool& a_ioSwapSides)
+    void OuroborosLobby::TickAutoStartCoop(bool& a_ioSwapSides)
     {
         bool runStage1 = false;
         std::uint32_t runStage2P2 = 0;
@@ -908,7 +908,7 @@ namespace OuroborosSplitCam
         }
     }
 
-    bool OroborousLobby::ConsumePendingCharCreator()
+    bool OuroborosLobby::ConsumePendingCharCreator()
     {
         std::scoped_lock lk(g_lobMtx);
         if (!g_pendingCharCreator) return false;
@@ -917,7 +917,7 @@ namespace OuroborosSplitCam
         return true;
     }
 
-    bool OroborousLobby::ConsumeStartupRaceMenuSuppression()
+    bool OuroborosLobby::ConsumeStartupRaceMenuSuppression()
     {
         std::scoped_lock lk(g_lobMtx);
         if (g_suppressOneStartupRaceMenu && NowSec() < g_suppressRaceMenuUntil) {
@@ -929,14 +929,14 @@ namespace OuroborosSplitCam
         return false;
     }
 
-    void OroborousLobby::AllowVanillaRaceMenuOnce()
+    void OuroborosLobby::AllowVanillaRaceMenuOnce()
     {
         std::scoped_lock lk(g_lobMtx);
         g_suppressOneStartupRaceMenu = false;
         g_suppressRaceMenuUntil = 0.0;
     }
 
-    int OroborousLobby::GetControllerSide(int a_userIndex) const
+    int OuroborosLobby::GetControllerSide(int a_userIndex) const
     {
         if (a_userIndex < 0 || a_userIndex >= 4) return 0;
         std::scoped_lock lk(g_lobMtx);
@@ -947,13 +947,13 @@ namespace OuroborosSplitCam
         return ((s % 2) == 0) ? -1 : +1;
     }
 
-    int OroborousLobby::GetPlayerCountSetting() const
+    int OuroborosLobby::GetPlayerCountSetting() const
     {
         std::scoped_lock lk(g_lobMtx);
         return g_playerCount;
     }
 
-    void OroborousLobby::SetPortConnected(int a_xinputPort, bool a_connected)
+    void OuroborosLobby::SetPortConnected(int a_xinputPort, bool a_connected)
     {
         if (a_xinputPort < 0 || a_xinputPort >= 4) return;
         std::scoped_lock lk(g_lobMtx);
@@ -982,7 +982,7 @@ namespace OuroborosSplitCam
                     s.stickLatchL    = s.stickLatchR = s.stickLatchU = s.stickLatchD = false;
                     s.lastSeenSec    = NowSec();
                     RefreshHidFamiliesLocked();
-                    logger::info("[OroborousLobby] Controller connected on XInput port {} -> assigned P{}", a_xinputPort, i + 1);
+                    logger::info("[OuroborosLobby] Controller connected on XInput port {} -> assigned P{}", a_xinputPort, i + 1);
                     break;
                 }
             }
@@ -993,11 +993,11 @@ namespace OuroborosSplitCam
             s.assignedSlot = -1;
             s.ready        = false;
             s.prevButtons  = 0;
-            logger::info("[OroborousLobby] Controller disconnected from XInput port {} (freed P{})", a_xinputPort, existing + 1);
+            logger::info("[OuroborosLobby] Controller disconnected from XInput port {} (freed P{})", a_xinputPort, existing + 1);
         }
     }
 
-    bool OroborousLobby::ProcessRawPad(int a_userIndex, PadSnapshot& a_ioPad, bool a_mainMenuOpen, bool /*a_splitActive*/)
+    bool OuroborosLobby::ProcessRawPad(int a_userIndex, PadSnapshot& a_ioPad, bool a_mainMenuOpen, bool /*a_splitActive*/)
     {
         if (a_userIndex < 0 || a_userIndex >= 4) return false;
         SetPortConnected(a_userIndex, true);
@@ -1135,7 +1135,7 @@ namespace OuroborosSplitCam
             g_lobbyOpen.store(false, std::memory_order_relaxed);
         }
 
-        // Eat all pad inputs while Oroborous Lobby is open so MainMenu / gameplay doesn't react underneath!
+        // Eat all pad inputs while Ouroboros Lobby is open so MainMenu / gameplay doesn't react underneath!
         a_ioPad.buttons = 0;
         a_ioPad.leftTrigger = 0;
         a_ioPad.rightTrigger = 0;
@@ -1146,7 +1146,7 @@ namespace OuroborosSplitCam
         return true;
     }
 
-    void OroborousLobby::EnsureLogoTexture(ID3D11Device* a_dev)
+    void OuroborosLobby::EnsureLogoTexture(ID3D11Device* a_dev)
     {
         if (!a_dev) return;
         if (g_logoTried && g_logoDev == a_dev) return;
@@ -1156,7 +1156,7 @@ namespace OuroborosSplitCam
         // 1. Existing MainMenu badge icon (.rgba)
         g_logoSRV.Reset();
         {
-            const std::filesystem::path p = "Data\\SKSE\\Plugins\\OroborousLogo.rgba";
+            const std::filesystem::path p = "Data\\SKSE\\Plugins\\OuroborosLogo.rgba";
             std::ifstream f(p, std::ios::binary);
             if (f) {
                 std::uint32_t w = 0, h = 0;
@@ -1183,7 +1183,7 @@ namespace OuroborosSplitCam
         }
 
         // 2. Load the 15 Split_Screen_Lobby_Assets PNG sprites via WIC -> DX11 SRVs
-        const std::filesystem::path base = "Data\\SKSE\\Plugins\\OroborousLobby";
+        const std::filesystem::path base = "Data\\SKSE\\Plugins\\OuroborosLobby";
         g_texFrame     = LoadPngSRV(a_dev, base / "ui" / "screen-frame.png");
         g_texSlot      = LoadPngSRV(a_dev, base / "ui" / "empty-slot.png");
         g_texChoosePos = LoadPngSRV(a_dev, base / "ui" / "choose-position.png");
@@ -1194,12 +1194,12 @@ namespace OuroborosSplitCam
             g_texXbox[i]  = LoadPngSRV(a_dev, base / "controllers" / "xbox" / fn);
             g_texPS[i]    = LoadPngSRV(a_dev, base / "controllers" / "playstation" / fn);
         }
-        logger::info("[OroborousLobby] Loaded PNG lobby textures: frame={} slot={} choose={} p1_xbox={} p1_ps={} p1_lbl={}",
+        logger::info("[OuroborosLobby] Loaded PNG lobby textures: frame={} slot={} choose={} p1_xbox={} p1_ps={} p1_lbl={}",
             g_texFrame != nullptr, g_texSlot != nullptr, g_texChoosePos != nullptr,
             g_texXbox[0] != nullptr, g_texPS[0] != nullptr, g_texLabel[0] != nullptr);
     }
 
-    void OroborousLobby::ReleaseResources()
+    void OuroborosLobby::ReleaseResources()
     {
         g_logoSRV.Reset();
         g_texFrame.Reset();
@@ -1214,7 +1214,7 @@ namespace OuroborosSplitCam
         g_logoTried = false;
     }
 
-    void OroborousLobby::RenderOverlay(
+    void OuroborosLobby::RenderOverlay(
         ImDrawList* a_dl,
         float       a_screenW,
         float       a_screenH,
@@ -1314,7 +1314,7 @@ namespace OuroborosSplitCam
                 } else {
                     a_dl->AddText({ tx, by + 16.0f }, titleCol, "CO-OP (SPLIT SCREEN)");
                     char sub[96];
-                    std::snprintf(sub, sizeof(sub), "Oroborous  |  %d Pad%s  |  [Y / F9] Setup",
+                    std::snprintf(sub, sizeof(sub), "Ouroboros  |  %d Pad%s  |  [Y / F9] Setup",
                         connCount, connCount == 1 ? "" : "s");
                     a_dl->AddText({ tx, by + 48.0f }, subCol, sub);
                 }

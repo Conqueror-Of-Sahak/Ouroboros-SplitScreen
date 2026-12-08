@@ -12,14 +12,14 @@ namespace OuroborosSplitCam
 {
     struct PadSnapshot;
 
-    // 100% Original Oroborous Co-op Main Menu Integration & Visual P1-P4 Controller Side-Select Lobby.
+    // 100% Original Ouroboros Co-op Main Menu Integration & Visual P1-P4 Controller Side-Select Lobby.
     //  - Renders a sleek "CO-OP (SPLIT SCREEN)" entry with the 3D Skyrim-gold Ouroboros sprite on MainMenu
     //  - Lets controllers P1..P4 slide Left / Right visually to choose screen sides & ready up
     //  - Launches Continue / New Co-op Game / Arm-for-Load cleanly while keeping original summon & L3+R3/F8 fallback intact
-    class OroborousLobby
+    class OuroborosLobby
     {
     public:
-        static OroborousLobby& Get();
+        static OuroborosLobby& Get();
 
         // Toggle / open the controller side-select lobby (works on MainMenu AND in-game via F9!)
         void ToggleLobby();
@@ -47,7 +47,7 @@ namespace OuroborosSplitCam
         bool ConsumeStartupRaceMenuSuppression();
         void AllowVanillaRaceMenuOnce();
 
-        // Loads the Oroborous logo + all 15 Split_Screen_Lobby_Assets PNG textures via WIC -> DX11 SRVs
+        // Loads the Ouroboros logo + all 15 Split_Screen_Lobby_Assets PNG textures via WIC -> DX11 SRVs
         void EnsureLogoTexture(ID3D11Device* a_dev);
         void ReleaseResources();
 
@@ -61,6 +61,6 @@ namespace OuroborosSplitCam
         int GetPlayerCountSetting() const;
 
     private:
-        OroborousLobby() = default;
+        OuroborosLobby() = default;
     };
 }

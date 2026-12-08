@@ -40,7 +40,7 @@ namespace OuroborosSplitCam
         float                camYawP2{ 0.0f };
     };
 
-    // Oroborous Split-Screen HUD + Pure Grid Inventory + Container/Gift Grid Intercept +
+    // Ouroboros Split-Screen HUD + Pure Grid Inventory + Container/Gift Grid Intercept +
     // Vanilla-Style Horizontal Constellation Carousel + Menu-Based Co-op Hub.
     class SplitSlimUI
     {
@@ -59,7 +59,7 @@ namespace OuroborosSplitCam
         bool IsAnyMenuOpen() const;
         bool IsPlayerMenuOpen(int a_pid) const;
 
-        // Open / close native Oroborous Container/Loot/Gift Grid UI for a specific player.
+        // Open / close native Ouroboros Container/Loot/Gift Grid UI for a specific player.
         void OpenContainerForPlayer(int a_pid, RE::TESObjectREFR* a_container, bool a_isSteal, bool a_isGiftMode);
         void CloseContainerForPlayer(int a_pid);
 
@@ -86,7 +86,7 @@ namespace OuroborosSplitCam
         void NormalizeCoopPlayerAttributes(RE::Actor* a_actor, bool a_force = false);
 
         // Render slim per-half HUD (top-center compass + Ouroboros-palette bars + Quick-Flask + equipped pills)
-        // and any open per-half Oroborous menus onto the backbuffer.
+        // and any open per-half Ouroboros menus onto the backbuffer.
         void RenderFrame(const FrameRenderInfo& a_info);
 
         void Shutdown();

@@ -13,15 +13,15 @@ namespace OuroborosSplitCam
     // full dialogue support for both P1 and P2, zero-ESP-edit, and automatic
     // yield whenever an external follower framework such as NFF/AFT/EFF/UMF/SFE
     // is loaded). ALYSLC co-op players (P2-P4) are never counted as followers.
-    class OroborousFollowers final
+    class OuroborosFollowers final
     {
     public:
         static constexpr std::uint32_t kCosaveRecFollowers = 'FLW1';
         static constexpr std::uint32_t kCosaveFollowersVer = 1;
 
-        static OroborousFollowers& Get()
+        static OuroborosFollowers& Get()
         {
-            static OroborousFollowers s;
+            static OuroborosFollowers s;
             return s;
         }
 
@@ -36,6 +36,6 @@ namespace OuroborosSplitCam
         [[nodiscard]] int  GetMaxVanillaFollowers() const noexcept;
 
     private:
-        OroborousFollowers() = default;
+        OuroborosFollowers() = default;
     };
 }

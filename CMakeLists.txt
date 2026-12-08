@@ -37,17 +37,17 @@ add_library(Ouroboros SHARED
     src/splitcam/OuroborosSplitCamMath.h
     src/splitcam/SplitCompositorDX11.h
     src/splitcam/SplitCompositorDX11.cpp
-    src/splitcam/OroborousLobby.h
-    src/splitcam/OroborousLobby.cpp
-    src/splitcam/OroborousCharCreator.h
-    src/splitcam/OroborousCharCreator.cpp
-    src/splitcam/OroborousFollowers.h
-    src/splitcam/OroborousFollowers.cpp
+    src/splitcam/OuroborosLobby.h
+    src/splitcam/OuroborosLobby.cpp
+    src/splitcam/OuroborosCharCreator.h
+    src/splitcam/OuroborosCharCreator.cpp
+    src/splitcam/OuroborosFollowers.h
+    src/splitcam/OuroborosFollowers.cpp
     src/splitcam/SplitSlimUI.h
     src/splitcam/SplitSlimUI.cpp
     src/splitcam/SplitCamMain.cpp
 )
-set_target_properties(Ouroboros PROPERTIES OUTPUT_NAME "Oroborous" PDB_NAME "Oroborous")
+set_target_properties(Ouroboros PROPERTIES OUTPUT_NAME "Ouroboros" PDB_NAME "Ouroboros")
 target_compile_features(Ouroboros PRIVATE cxx_std_23)
 target_compile_options(Ouroboros PRIVATE /utf-8 /Zi)
 target_link_options(Ouroboros PRIVATE /DEBUG:FULL /OPT:REF /OPT:ICF)

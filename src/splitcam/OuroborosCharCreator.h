@@ -22,10 +22,10 @@ namespace OuroborosSplitCam
     // Works independently for BOTH P1 and P2 at the same time with live 3D rotating camera preview,
     // scrollable categories (Race, Sex, Weight, Preset, Hair, Hair Color, Eyes, Brows, Beard, Scars, Skin Tone),
     // and optional [Y] handoff to full RaceMenu for P1!
-    class OroborousCharCreator
+    class OuroborosCharCreator
     {
     public:
-        static OroborousCharCreator& Get();
+        static OuroborosCharCreator& Get();
 
         // Queries SKEE (RaceMenu skee64.dll) Preset / Overlay / ActorUpdateManager interfaces (call on kPostPostLoad!)
         void AcquireSkeeInterfaces();
@@ -48,6 +48,6 @@ namespace OuroborosSplitCam
         void TickMainThreadAndRender(ImDrawList* a_dl, float a_halfW, float a_screenH, bool a_swapSides, float a_dt);
 
     private:
-        OroborousCharCreator() = default;
+        OuroborosCharCreator() = default;
     };
 }

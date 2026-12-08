@@ -1,7 +1,7 @@
 #include "PCH.h"
 
-#include "splitcam/OroborousCharCreator.h"
-#include "splitcam/OroborousLobby.h"
+#include "splitcam/OuroborosCharCreator.h"
+#include "splitcam/OuroborosLobby.h"
 #include "splitcam/SplitSlimUI.h"
 #include "api/ALYSLC_API.h"
 
@@ -1139,7 +1139,7 @@ namespace OuroborosSplitCam
             auto findNextUnusedOro = [&](const std::vector<RaceMenuPreset>& existing, int& nextNum) -> std::string {
                 for (;;) {
                     char cand[32];
-                    std::snprintf(cand, sizeof(cand), "Oroborous %d", nextNum++);
+                    std::snprintf(cand, sizeof(cand), "Ouroboros %d", nextNum++);
                     bool used = false;
                     for (const auto& e : existing) {
                         if (_stricmp(e.displayName.c_str(), cand) == 0) { used = true; break; }
@@ -1150,9 +1150,9 @@ namespace OuroborosSplitCam
             auto normalizePresetName = [&](const std::string& rawStem, int& nextOroNum, const std::vector<RaceMenuPreset>& existing) -> std::string {
                 std::string s = rawStem;
                 const std::string low = toLowerStr(s);
-                if (low.find("oroborous") == 0) {
+                if (low.find("ouroboros") == 0) {
                     std::string tail = trimStr(s.substr(9));
-                    if (!tail.empty()) return "Oroborous " + tail;
+                    if (!tail.empty()) return "Ouroboros " + tail;
                 }
                 if (low.find("prisoner_alyslc") != std::string::npos ||
                     low.find("charselect_") != std::string::npos ||
@@ -1276,8 +1276,8 @@ namespace OuroborosSplitCam
             }
 
             std::sort(discovered.begin(), discovered.end(), [&](const RaceMenuPreset& a, const RaceMenuPreset& b) {
-                const bool aOro = (_strnicmp(a.displayName.c_str(), "Oroborous ", 10) == 0);
-                const bool bOro = (_strnicmp(b.displayName.c_str(), "Oroborous ", 10) == 0);
+                const bool aOro = (_strnicmp(a.displayName.c_str(), "Ouroboros ", 10) == 0);
+                const bool bOro = (_strnicmp(b.displayName.c_str(), "Ouroboros ", 10) == 0);
                 if (aOro != bOro) return aOro;
                 if (aOro && bOro) {
                     const int na = std::atoi(a.displayName.c_str() + 10);
@@ -1425,7 +1425,7 @@ namespace OuroborosSplitCam
             }
 
             st.catalogDirty = false;
-            logger::info("[OroborousCC] P{} catalog loaded: {} races, {} presets, {} hairs, {} paint, {} dirt",
+            logger::info("[OuroborosCC] P{} catalog loaded: {} races, {} presets, {} hairs, {} paint, {} dirt",
                 a_pid + 1, st.cat.races.size(), st.cat.presets.size(), st.cat.hairs.size(),
                 st.cat.tintAssets[static_cast<int>(TintBucket::kWarPaint)].size(),
                 st.cat.tintAssets[static_cast<int>(TintBucket::kDirt)].size());
@@ -1718,7 +1718,7 @@ namespace OuroborosSplitCam
                 g_skeeOverlay   = static_cast<Skee::IOverlayInterface*>  (msg.interfaceMap->QueryInterface("Overlay"));
                 g_skeeUpdateMgr = static_cast<Skee::IActorUpdateManager*>(msg.interfaceMap->QueryInterface("ActorUpdateManager"));
             }
-            logger::info("[OroborousCC] SKEE interfaces: Preset={} Overlay={} ActorUpdateMgr={}",
+            logger::info("[OuroborosCC] SKEE interfaces: Preset={} Overlay={} ActorUpdateMgr={}",
                 g_skeePreset != nullptr, g_skeeOverlay != nullptr, g_skeeUpdateMgr != nullptr);
         }
 
@@ -1810,7 +1810,7 @@ namespace OuroborosSplitCam
                     g_cc[0].open = false;
                     g_open0.store(false, std::memory_order_relaxed);
                 }
-                OroborousLobby::Get().AllowVanillaRaceMenuOnce();
+                OuroborosLobby::Get().AllowVanillaRaceMenuOnce();
                 if (auto* uiq = RE::UIMessageQueue::GetSingleton()) {
                     uiq->AddMessage(RE::RaceSexMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kShow, nullptr);
                 }
@@ -2031,7 +2031,7 @@ namespace OuroborosSplitCam
                     }
 
                     needReset3D = true;
-                    logger::info("[OroborousCC] P{} Applied Preset '{}' (consoleSent={} parts={} race='{}' cotr={} female={})",
+                    logger::info("[OuroborosCC] P{} Applied Preset '{}' (consoleSent={} parts={} race='{}' cotr={} female={})",
                         req.pid + 1, pre.relPath, consoleSent, loadedHeadParts,
                         (actor->GetRace() && actor->GetRace()->GetName()) ? actor->GetRace()->GetName() : "?",
                         presetIsCotr, targetFemale);
@@ -2827,18 +2827,18 @@ namespace OuroborosSplitCam
         }
     }
 
-    OroborousCharCreator& OroborousCharCreator::Get()
+    OuroborosCharCreator& OuroborosCharCreator::Get()
     {
-        static OroborousCharCreator inst;
+        static OuroborosCharCreator inst;
         return inst;
     }
 
-    void OroborousCharCreator::AcquireSkeeInterfaces()
+    void OuroborosCharCreator::AcquireSkeeInterfaces()
     {
         AcquireSkeeOnce();
     }
 
-    void OroborousCharCreator::OpenForBoth()
+    void OuroborosCharCreator::OpenForBoth()
     {
         std::scoped_lock lk(g_ccMtx);
         for (int i = 0; i < 2; ++i) {
@@ -2856,7 +2856,7 @@ namespace OuroborosSplitCam
         g_open1.store(true, std::memory_order_relaxed);
     }
 
-    void OroborousCharCreator::ToggleForPlayer(int a_pid)
+    void OuroborosCharCreator::ToggleForPlayer(int a_pid)
     {
         if (a_pid < 0 || a_pid > 1) return;
         std::scoped_lock lk(g_ccMtx);
@@ -2874,7 +2874,7 @@ namespace OuroborosSplitCam
         (a_pid == 0 ? g_open0 : g_open1).store(st.open, std::memory_order_relaxed);
     }
 
-    void OroborousCharCreator::CloseAll()
+    void OuroborosCharCreator::CloseAll()
     {
         std::scoped_lock lk(g_ccMtx);
         for (int i = 0; i < 2; ++i) {
@@ -2885,19 +2885,19 @@ namespace OuroborosSplitCam
         g_open1.store(false, std::memory_order_relaxed);
     }
 
-    bool OroborousCharCreator::IsOpenForPlayer(int a_pid) const
+    bool OuroborosCharCreator::IsOpenForPlayer(int a_pid) const
     {
         if (a_pid == 0) return g_open0.load(std::memory_order_relaxed);
         if (a_pid == 1) return g_open1.load(std::memory_order_relaxed);
         return false;
     }
 
-    bool OroborousCharCreator::IsAnyOpen() const
+    bool OuroborosCharCreator::IsAnyOpen() const
     {
         return g_open0.load(std::memory_order_relaxed) || g_open1.load(std::memory_order_relaxed);
     }
 
-    bool OroborousCharCreator::ProcessPadInput(int a_pid, PadSnapshot& a_ioPad, bool a_splitActive)
+    bool OuroborosCharCreator::ProcessPadInput(int a_pid, PadSnapshot& a_ioPad, bool a_splitActive)
     {
         if (a_pid < 0 || a_pid > 1) return false;
         std::scoped_lock lk(g_ccMtx);
@@ -3075,7 +3075,7 @@ namespace OuroborosSplitCam
         return true;
     }
 
-    CharCreatorCamPose OroborousCharCreator::GetCameraPose(int a_pid) const
+    CharCreatorCamPose OuroborosCharCreator::GetCameraPose(int a_pid) const
     {
         CharCreatorCamPose p{};
         if (a_pid < 0 || a_pid > 1) return p;
@@ -3091,7 +3091,7 @@ namespace OuroborosSplitCam
         return p;
     }
 
-    void OroborousCharCreator::TickMainThreadAndRender(
+    void OuroborosCharCreator::TickMainThreadAndRender(
         ImDrawList* a_dl,
         float       a_halfW,
         float       a_screenH,

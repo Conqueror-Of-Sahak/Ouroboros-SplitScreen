@@ -1,6 +1,6 @@
 #include "PCH.h"
 
-#include "splitcam/OroborousFollowers.h"
+#include "splitcam/OuroborosFollowers.h"
 #include "api/ALYSLC_API.h"
 
 #include <RE/C/Character.h>
@@ -225,20 +225,20 @@ namespace OuroborosSplitCam
         };
     }
 
-    void OroborousFollowers::InitializeOnDataLoaded(int a_maxVanillaFollowers)
+    void OuroborosFollowers::InitializeOnDataLoaded(int a_maxVanillaFollowers)
     {
         g_maxVanillaFollowers.store(std::clamp(a_maxVanillaFollowers, 1, 10), std::memory_order_relaxed);
 
         auto* dh = RE::TESDataHandler::GetSingleton();
         if (!dh) {
-            logger::error("[OroborousFollowers] TESDataHandler unavailable on DataLoaded.");
+            logger::error("[OuroborosFollowers] TESDataHandler unavailable on DataLoaded.");
             return;
         }
 
         for (const char* espName : kExternalFollowerFrameworks) {
             if (dh->LookupModByName(espName)) {
                 g_multiFollowerActive.store(false, std::memory_order_relaxed);
-                logger::info("[OroborousFollowers] Detected external follower framework '{}'; yielding follower slot management for 100% compatibility",
+                logger::info("[OuroborosFollowers] Detected external follower framework '{}'; yielding follower slot management for 100% compatibility",
                     espName);
                 return;
             }
@@ -250,7 +250,7 @@ namespace OuroborosSplitCam
         g_playerFollowerPackage  = dh->LookupForm<RE::TESPackage>(kPlayerFollowerPackageID, "Skyrim.esm");
 
         if (!g_dialogueFollowerQuest || !g_playerFollowerCount || !g_currentFollowerFaction || !g_playerFollowerPackage) {
-            logger::error("[OroborousFollowers] Missing core Skyrim.esm follower forms (quest={}, glob={}, fact={}, pkg={}). Disabling.",
+            logger::error("[OuroborosFollowers] Missing core Skyrim.esm follower forms (quest={}, glob={}, fact={}, pkg={}). Disabling.",
                 g_dialogueFollowerQuest != nullptr,
                 g_playerFollowerCount != nullptr,
                 g_currentFollowerFaction != nullptr,
@@ -265,11 +265,11 @@ namespace OuroborosSplitCam
         }
 
         g_multiFollowerActive.store(true, std::memory_order_relaxed);
-        logger::info("[OroborousFollowers] Active (maxVanillaFollowers={}, zero-ESP hooks on Character::SetDialogueWithPlayer & CheckForCurrentAliasPackage)",
+        logger::info("[OuroborosFollowers] Active (maxVanillaFollowers={}, zero-ESP hooks on Character::SetDialogueWithPlayer & CheckForCurrentAliasPackage)",
             g_maxVanillaFollowers.load(std::memory_order_relaxed));
     }
 
-    void OroborousFollowers::OnPostLoadGame()
+    void OuroborosFollowers::OnPostLoadGame()
     {
         if (!g_multiFollowerActive.load(std::memory_order_relaxed)) return;
 
@@ -296,10 +296,10 @@ namespace OuroborosSplitCam
             }
         }
 
-        logger::info("[OroborousFollowers] OnPostLoadGame synced {} active vanilla follower(s)", activeCopy.size());
+        logger::info("[OuroborosFollowers] OnPostLoadGame synced {} active vanilla follower(s)", activeCopy.size());
     }
 
-    void OroborousFollowers::OnCosaveSave(SKSE::SerializationInterface* a_intfc)
+    void OuroborosFollowers::OnCosaveSave(SKSE::SerializationInterface* a_intfc)
     {
         if (!a_intfc) return;
         std::vector<RE::FormID> snapshot;
@@ -319,7 +319,7 @@ namespace OuroborosSplitCam
         }
     }
 
-    void OroborousFollowers::OnCosaveLoad(SKSE::SerializationInterface* a_intfc, std::uint32_t a_type, std::uint32_t a_version)
+    void OuroborosFollowers::OnCosaveLoad(SKSE::SerializationInterface* a_intfc, std::uint32_t a_type, std::uint32_t a_version)
     {
         if (!a_intfc || a_type != kCosaveRecFollowers || a_version != kCosaveFollowersVer) return;
         std::uint32_t count = 0;
@@ -344,19 +344,19 @@ namespace OuroborosSplitCam
         g_hasManagedFollowers.store(!g_managedFollowers.empty(), std::memory_order_release);
     }
 
-    void OroborousFollowers::OnCosaveRevert()
+    void OuroborosFollowers::OnCosaveRevert()
     {
         std::scoped_lock lk(g_flwMtx);
         g_managedFollowers.clear();
         g_hasManagedFollowers.store(false, std::memory_order_release);
     }
 
-    bool OroborousFollowers::IsMultiFollowerActive() const noexcept
+    bool OuroborosFollowers::IsMultiFollowerActive() const noexcept
     {
         return g_multiFollowerActive.load(std::memory_order_relaxed);
     }
 
-    int OroborousFollowers::GetMaxVanillaFollowers() const noexcept
+    int OuroborosFollowers::GetMaxVanillaFollowers() const noexcept
     {
         return g_maxVanillaFollowers.load(std::memory_order_relaxed);
     }

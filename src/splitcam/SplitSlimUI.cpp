@@ -5,9 +5,9 @@
 #endif
 
 #include "splitcam/SplitSlimUI.h"
-#include "splitcam/OroborousLobby.h"
-#include "splitcam/OroborousCharCreator.h"
-#include "splitcam/OroborousFollowers.h"
+#include "splitcam/OuroborosLobby.h"
+#include "splitcam/OuroborosCharCreator.h"
+#include "splitcam/OuroborosFollowers.h"
 #include "api/ALYSLC_API.h"
 #include "ui/OuroborosConstellationContours.h"
 
@@ -1288,7 +1288,7 @@ namespace OuroborosSplitCam
                     a_intfc->WriteRecordData(&pid, sizeof(pid));
                 }
             }
-            OroborousFollowers::Get().OnCosaveSave(a_intfc);
+            OuroborosFollowers::Get().OnCosaveSave(a_intfc);
         }
 
         void OnCosaveRevert(SKSE::SerializationInterface*)
@@ -1302,7 +1302,7 @@ namespace OuroborosSplitCam
                 g_normalizedP2FormID = 0;
                 g_needReapplySaved.store(false, std::memory_order_relaxed);
             }
-            OroborousFollowers::Get().OnCosaveRevert();
+            OuroborosFollowers::Get().OnCosaveRevert();
         }
 
         void OnCosaveLoad(SKSE::SerializationInterface* a_intfc)
@@ -1312,8 +1312,8 @@ namespace OuroborosSplitCam
 
             std::uint32_t type = 0, ver = 0, len = 0;
             while (a_intfc->GetNextRecordInfo(type, ver, len)) {
-                if (type == OroborousFollowers::kCosaveRecFollowers) {
-                    OroborousFollowers::Get().OnCosaveLoad(a_intfc, type, ver);
+                if (type == OuroborosFollowers::kCosaveRecFollowers) {
+                    OuroborosFollowers::Get().OnCosaveLoad(a_intfc, type, ver);
                     continue;
                 }
                 if (type != kCosaveRecProg || ver != kCosaveVersion) continue;
@@ -1550,7 +1550,7 @@ namespace OuroborosSplitCam
             auto clear = [&]() { ClearQuickLootStateLocked(ps); };
 
             if (!a_actor || ps.open || a_partnerDowned || a_actor->IsDead() || a_actor->IsInKillMove() ||
-                OroborousCharCreator::Get().IsOpenForPlayer(a_pid)) {
+                OuroborosCharCreator::Get().IsOpenForPlayer(a_pid)) {
                 clear();
                 return;
             }
@@ -5025,7 +5025,7 @@ namespace OuroborosSplitCam
             {
                 const float hdrH = 42.0f;
                 dl->AddRectFilled({ cx, cy }, { cx + cw, cy + hdrH }, Pal::kPanelHeader, 5.0f);
-                dl->AddText({ cx + 14.0f, cy + 8.0f }, accent, "OROBOROUS CO-OP MENU HUB");
+                dl->AddText({ cx + 14.0f, cy + 8.0f }, accent, "OUROBOROS CO-OP MENU HUB");
 
                 static constexpr std::array<const char*, 6> kHubLabels = {
                     "World Map",
@@ -5039,7 +5039,7 @@ namespace OuroborosSplitCam
                     "Open Skyrim's World Map on your screen.",
                     "Open the simultaneous split-screen Character Creator for your character.",
                     "Instantly bring your character safely beside your co-op partner.",
-                    "Open the Oroborous Controller Lobby to swap Left/Right sides.",
+                    "Open the Ouroboros Controller Lobby to swap Left/Right sides.",
                     "Re-center your split-screen camera directly behind your character.",
                     "Open Skyrim's System & Quest Journal menu to Save or Load."
                 };
@@ -5113,7 +5113,7 @@ namespace OuroborosSplitCam
             ImGui_ImplDX11_Init(dev, ctx);
             g_boundDev = dev;
             g_imguiInit = true;
-            logger::info("[SplitSlimUI] Initialized Oroborous ImGui DX11 overlay (fonts: 24px / 19.5px / 28px / 32px Bold / 36px Bold)");
+            logger::info("[SplitSlimUI] Initialized Ouroboros ImGui DX11 overlay (fonts: 24px / 19.5px / 28px / 32px Bold / 36px Bold)");
             return true;
         }
     }
@@ -5343,7 +5343,7 @@ namespace OuroborosSplitCam
             const bool isAlyslcSummonChord = ((cur & kPadBack) != 0) && ((cur & kPadStart) != 0);
 
             if (!isAlyslcSummonChord) {
-                // Tap Back (< 0.35s without Start) opens the Oroborous Menu Hub directly!
+                // Tap Back (< 0.35s without Start) opens the Ouroboros Menu Hub directly!
                 const bool backNow = (cur & kPadBack) != 0;
                 if (backNow && !ps.backTracking && !(cur & kPadLB)) {
                     ps.backTracking = true;
@@ -5799,7 +5799,7 @@ namespace OuroborosSplitCam
                 case 1: // Character Creator
                     ps.open = false;
                     (a_pid == 0 ? g_p0Open : g_p1Open).store(false, std::memory_order_relaxed);
-                    OroborousCharCreator::Get().ToggleForPlayer(a_pid);
+                    OuroborosCharCreator::Get().ToggleForPlayer(a_pid);
                     break;
                 case 2: // Teleport to Partner
                     ps.open = false;
@@ -5809,7 +5809,7 @@ namespace OuroborosSplitCam
                 case 3: // Lobby
                     ps.open = false;
                     (a_pid == 0 ? g_p0Open : g_p1Open).store(false, std::memory_order_relaxed);
-                    OroborousLobby::Get().ToggleLobby();
+                    OuroborosLobby::Get().ToggleLobby();
                     break;
                 case 4: // Reset Camera
                     g_camResetReq[a_pid].store(true, std::memory_order_relaxed);
@@ -5845,7 +5845,7 @@ namespace OuroborosSplitCam
         bool localSwap = a_info.swapSides;
         bool& swapRef = a_info.swapSidesPtr ? *a_info.swapSidesPtr : localSwap;
 
-        OroborousLobby::Get().TickAutoStartCoop(swapRef);
+        OuroborosLobby::Get().TickAutoStartCoop(swapRef);
 
         RE::GFxMovieView* hudMovie = nullptr;
         if (ui) {
@@ -5862,20 +5862,20 @@ namespace OuroborosSplitCam
             }
         }
 
-        const bool lobbyOpen = OroborousLobby::Get().IsLobbyOpen();
+        const bool lobbyOpen = OuroborosLobby::Get().IsLobbyOpen();
         if (!a_info.splitActive) {
             if (IsAnyMenuOpen()) CloseAll();
-            if (OroborousCharCreator::Get().IsAnyOpen()) OroborousCharCreator::Get().CloseAll();
+            if (OuroborosCharCreator::Get().IsAnyOpen()) OuroborosCharCreator::Get().CloseAll();
             if (!mainMenuOpen && !lobbyOpen) {
                 return;
             }
-        } else if (OroborousLobby::Get().ConsumePendingCharCreator()) {
+        } else if (OuroborosLobby::Get().ConsumePendingCharCreator()) {
             CloseAll();
-            OroborousCharCreator::Get().OpenForBoth();
+            OuroborosCharCreator::Get().OpenForBoth();
         }
 
         if (!EnsureImGuiInit(a_info.device, a_info.context, a_info.hwnd)) return;
-        OroborousLobby::Get().EnsureLogoTexture(a_info.device);
+        OuroborosLobby::Get().EnsureLogoTexture(a_info.device);
 
         const auto nowTP = std::chrono::steady_clock::now();
         const float dt = std::clamp(std::chrono::duration<float>(nowTP - g_lastFrameTP).count(), 0.001f, 0.05f);
@@ -6018,10 +6018,10 @@ namespace OuroborosSplitCam
                 DrawHalfQuickLoot(dl, 0.0f,  halfW, H, leftPID,  g_players[leftPID],  nowSteady);
                 DrawHalfQuickLoot(dl, halfW, halfW, H, rightPID, g_players[rightPID], nowSteady);
 
-                if (g_players[leftPID].open && !OroborousCharCreator::Get().IsOpenForPlayer(leftPID)) {
+                if (g_players[leftPID].open && !OuroborosCharCreator::Get().IsOpenForPlayer(leftPID)) {
                     DrawHalfMenu(dl, 0.0f, halfW, H, leftPID, g_players[leftPID], dt);
                 }
-                if (g_players[rightPID].open && !OroborousCharCreator::Get().IsOpenForPlayer(rightPID)) {
+                if (g_players[rightPID].open && !OuroborosCharCreator::Get().IsOpenForPlayer(rightPID)) {
                     DrawHalfMenu(dl, halfW, halfW, H, rightPID, g_players[rightPID], dt);
                 }
             }
@@ -6030,12 +6030,12 @@ namespace OuroborosSplitCam
                 DrawCoopVoteBanner(dl, W, H, leftPID, rightPID, voteSnap, p0OpenSnap, p1OpenSnap, nowSteady);
             }
 
-            if (OroborousCharCreator::Get().IsAnyOpen()) {
-                OroborousCharCreator::Get().TickMainThreadAndRender(dl, halfW, H, swapRef, dt);
+            if (OuroborosCharCreator::Get().IsAnyOpen()) {
+                OuroborosCharCreator::Get().TickMainThreadAndRender(dl, halfW, H, swapRef, dt);
             }
         }
 
-        OroborousLobby::Get().RenderOverlay(dl, W, H, dt, mainMenuOpen, a_info.splitActive, swapRef);
+        OuroborosLobby::Get().RenderOverlay(dl, W, H, dt, mainMenuOpen, a_info.splitActive, swapRef);
 
         ImGui::Render();
 
@@ -6158,7 +6158,7 @@ namespace OuroborosSplitCam
 
     void SplitSlimUI::Shutdown()
     {
-        OroborousLobby::Get().ReleaseResources();
+        OuroborosLobby::Get().ReleaseResources();
         if (g_imguiInit) {
             ImGui_ImplDX11_Shutdown();
             ImGui::DestroyContext();

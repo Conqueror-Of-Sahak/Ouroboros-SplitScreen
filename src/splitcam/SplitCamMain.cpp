@@ -4,9 +4,9 @@
 #include "splitcam/OuroborosSplitCamMath.h"
 #include "splitcam/SplitCompositorDX11.h"
 #include "splitcam/SplitSlimUI.h"
-#include "splitcam/OroborousLobby.h"
-#include "splitcam/OroborousCharCreator.h"
-#include "splitcam/OroborousFollowers.h"
+#include "splitcam/OuroborosLobby.h"
+#include "splitcam/OuroborosCharCreator.h"
+#include "splitcam/OuroborosFollowers.h"
 
 #include <d3d11.h>
 
@@ -70,13 +70,13 @@ namespace
 
     void LoadOrCreateIni()
     {
-        std::filesystem::path iniPath = "Data\\SKSE\\Plugins\\Oroborous.ini";
+        std::filesystem::path iniPath = "Data\\SKSE\\Plugins\\Ouroboros.ini";
         if (!std::filesystem::exists(iniPath)) {
             std::error_code ec;
             std::filesystem::create_directories(iniPath.parent_path(), ec);
             std::ofstream out(iniPath);
             if (out) {
-                out << "; Oroborous - Dual-Camera Vertical Split-Screen Co-op for ALYSLC (SE 1.5.97 & AE 1.6.1170)\n"
+                out << "; Ouroboros - Dual-Camera Vertical Split-Screen Co-op for ALYSLC (SE 1.5.97 & AE 1.6.1170)\n"
                     << "; Toggle split-screen live anytime with [F8] or [L3 + R3 (click both sticks)]\n"
                     << "; Switch Double-Pass (both views every frame) vs Alternate-Frame (lighter GPU) with [F7]\n\n"
                     << "[General]\n"
@@ -469,7 +469,7 @@ namespace
             if (res == ERROR_SUCCESS) {
                 g_lastLobbyPollSec[a_userIndex].store(SteadyNowSecMain(), std::memory_order_relaxed);
             } else {
-                OuroborosSplitCam::OroborousLobby::Get().SetPortConnected(static_cast<int>(a_userIndex), false);
+                OuroborosSplitCam::OuroborosLobby::Get().SetPortConnected(static_cast<int>(a_userIndex), false);
             }
         }
         if (res != ERROR_SUCCESS || !a_state || a_userIndex >= 4) {
@@ -511,13 +511,13 @@ namespace
                 XInputGamepadRaw alyslcOut = raw;
                 XInputGamepadRaw skyrimOut = raw;
 
-                // 0. Oroborous Main Menu / Controller Side-Select Lobby (highest priority when open, or [Y] on MainMenu!)
-                const bool mainMenuNow = OuroborosSplitCam::OroborousLobby::Get().IsMainMenuOpen();
+                // 0. Ouroboros Main Menu / Controller Side-Select Lobby (highest priority when open, or [Y] on MainMenu!)
+                const bool mainMenuNow = OuroborosSplitCam::OuroborosLobby::Get().IsMainMenuOpen();
                 OuroborosSplitCam::PadSnapshot lobbySnap{
                     raw.wButtons, raw.bLeftTrigger, raw.bRightTrigger,
                     raw.sThumbLX, raw.sThumbLY, raw.sThumbRX, raw.sThumbRY
                 };
-                if (OuroborosSplitCam::OroborousLobby::Get().ProcessRawPad(
+                if (OuroborosSplitCam::OuroborosLobby::Get().ProcessRawPad(
                         static_cast<int>(a_userIndex), lobbySnap, mainMenuNow, splitNow)) {
                     alyslcOut = {};
                     skyrimOut = {};
@@ -561,7 +561,7 @@ namespace
                             raw.sThumbRY
                         };
                         const bool charCreatorConsumed =
-                            OuroborosSplitCam::OroborousCharCreator::Get().ProcessPadInput(pid, padSnap, true);
+                            OuroborosSplitCam::OuroborosCharCreator::Get().ProcessPadInput(pid, padSnap, true);
                         const bool slimMenuConsumed = charCreatorConsumed ||
                             OuroborosSplitCam::SplitSlimUI::Get().ProcessPadInput(pid, padSnap, true, s_hasSkyrimSouls);
 
@@ -763,19 +763,19 @@ namespace
                 if (!btn || !btn->IsDown()) continue;
                 // F8 (0x42) -> Toggle Split-Screen ON/OFF
                 // F7 (0x41) -> Switch Double-Pass vs Alternate-Frame mode
-                // F9 (0x43) -> Toggle Oroborous Co-op Controller Lobby (Main Menu & In-Game!)
+                // F9 (0x43) -> Toggle Ouroboros Co-op Controller Lobby (Main Menu & In-Game!)
                 // F10 (0x44) -> Open/Close Simultaneous Split-Screen Character Creator (Both Players!)
                 if (btn->GetDevice() == RE::INPUT_DEVICE::kKeyboard) {
                     if (btn->GetIDCode() == 0x42) {
                         ToggleSplitScreen("F8");
                     } else if (btn->GetIDCode() == 0x43) {
-                        OuroborosSplitCam::OroborousLobby::Get().ToggleLobby();
+                        OuroborosSplitCam::OuroborosLobby::Get().ToggleLobby();
                     } else if (btn->GetIDCode() == 0x44) {
-                        if (OuroborosSplitCam::OroborousCharCreator::Get().IsAnyOpen()) {
-                            OuroborosSplitCam::OroborousCharCreator::Get().CloseAll();
+                        if (OuroborosSplitCam::OuroborosCharCreator::Get().IsAnyOpen()) {
+                            OuroborosSplitCam::OuroborosCharCreator::Get().CloseAll();
                         } else if (g_splitActiveThisFrame.load(std::memory_order_relaxed)) {
                             OuroborosSplitCam::SplitSlimUI::Get().CloseAll();
-                            OuroborosSplitCam::OroborousCharCreator::Get().OpenForBoth();
+                            OuroborosSplitCam::OuroborosCharCreator::Get().OpenForBoth();
                         }
                     } else if (btn->GetIDCode() == 0x41) {
                         const bool next = !g_doublePass.load();
@@ -915,9 +915,9 @@ namespace
 
             // 1. Suppress duplicate vanilla/ALYSLC RaceSexMenu once during seamless New-Game Split Char Creator
             if (a_event->menuName == RE::RaceSexMenu::MENU_NAME) {
-                if (OuroborosSplitCam::OroborousLobby::Get().ConsumeStartupRaceMenuSuppression()) {
+                if (OuroborosSplitCam::OuroborosLobby::Get().ConsumeStartupRaceMenuSuppression()) {
                     mq->AddMessage(RE::RaceSexMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
-                    logger::info("[SplitCam] Suppressed initial startup RaceSexMenu once (Alternate Start advancing to Stage 10; Oroborous Split Char Creator queued)");
+                    logger::info("[SplitCam] Suppressed initial startup RaceSexMenu once (Alternate Start advancing to Stage 10; Ouroboros Split Char Creator queued)");
                 }
                 return RE::BSEventNotifyControl::kContinue;
             }
@@ -977,7 +977,7 @@ namespace
                 return RE::BSEventNotifyControl::kContinue;
             }
 
-            // 2. Replace ugly vanilla/SkyUI ContainerMenu with Oroborous Split Grid Container/Loot UI
+            // 2. Replace ugly vanilla/SkyUI ContainerMenu with Ouroboros Split Grid Container/Loot UI
             if (a_event->menuName == RE::ContainerMenu::MENU_NAME) {
                 RE::NiPointer<RE::TESObjectREFR> refPtr;
                 const auto handle = RE::ContainerMenu::GetTargetRefHandle();
@@ -1005,7 +1005,7 @@ namespace
                                           cmode == RE::ContainerMenu::ContainerMode::kPickpocket);
                     OuroborosSplitCam::SplitSlimUI::Get().OpenContainerForPlayer(pid, refPtr.get(), isSteal, false);
                     mq->AddMessage(RE::ContainerMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
-                    logger::info("[SplitCam] Intercepted ContainerMenu ('{}', pid={}, steal={}) -> Oroborous Grid Loot UI",
+                    logger::info("[SplitCam] Intercepted ContainerMenu ('{}', pid={}, steal={}) -> Ouroboros Grid Loot UI",
                         refPtr->GetDisplayFullName() ? refPtr->GetDisplayFullName() : "Container", pid, isSteal);
                 }
             }
@@ -1025,7 +1025,7 @@ namespace
                         OuroborosSplitCam::SplitSlimUI::Get().OpenMenuForPlayer(pid, 0);
                     }
                     mq->AddMessage(RE::GiftMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide, nullptr);
-                    logger::info("[SplitCam] Intercepted GiftMenu (pid={}) -> Oroborous Grid Inventory", pid);
+                    logger::info("[SplitCam] Intercepted GiftMenu (pid={}) -> Ouroboros Grid Inventory", pid);
                 }
             }
             // 4. Replace vanilla fullscreen MagicMenu with that player's OWN per-half Ouroboros Magic Menu (instant, no vote)
@@ -1087,7 +1087,7 @@ namespace
             const bool manualReset = OuroborosSplitCam::SplitSlimUI::Get().ConsumeCameraResetRequest(pid);
 
             M::Vec3 piv{}, desired{};
-            const auto ccPose = OuroborosSplitCam::OroborousCharCreator::Get().GetCameraPose(pid);
+            const auto ccPose = OuroborosSplitCam::OuroborosCharCreator::Get().GetCameraPose(pid);
             {
                 std::scoped_lock lk(g_camMutex);
                 auto& cam = g_cams[pid];
@@ -1407,29 +1407,29 @@ namespace
 
             // Poll all 4 XInput ports for live presence + Lobby input (Skyrim only polls XInput 0 on MainMenu,
             // and unassigned 3P/4P ports aren't polled in gameplay unless we check them here!)
-            if (OuroborosSplitCam::OroborousLobby::Get().IsMainMenuOpen() ||
-                OuroborosSplitCam::OroborousLobby::Get().IsLobbyOpen()) {
+            if (OuroborosSplitCam::OuroborosLobby::Get().IsMainMenuOpen() ||
+                OuroborosSplitCam::OuroborosLobby::Get().IsLobbyOpen()) {
                 if (auto pollFn = g_origSkyrimXInput ? g_origSkyrimXInput : g_origAlyslcXInput) {
-                    const bool mm = OuroborosSplitCam::OroborousLobby::Get().IsMainMenuOpen();
-                    const bool lb = OuroborosSplitCam::OroborousLobby::Get().IsLobbyOpen();
+                    const bool mm = OuroborosSplitCam::OuroborosLobby::Get().IsMainMenuOpen();
+                    const bool lb = OuroborosSplitCam::OuroborosLobby::Get().IsLobbyOpen();
                     const double nowS = SteadyNowSecMain();
                     for (DWORD ci = 0; ci < 4; ++ci) {
                         XInputStateRaw st{};
                         const bool conn = (pollFn(ci, &st) == ERROR_SUCCESS);
-                        OuroborosSplitCam::OroborousLobby::Get().SetPortConnected(static_cast<int>(ci), conn);
+                        OuroborosSplitCam::OuroborosLobby::Get().SetPortConnected(static_cast<int>(ci), conn);
                         if (conn && lb && (nowS - g_lastLobbyPollSec[ci].load(std::memory_order_relaxed)) > 0.012) {
                             OuroborosSplitCam::PadSnapshot ps{
                                 st.Gamepad.wButtons, st.Gamepad.bLeftTrigger, st.Gamepad.bRightTrigger,
                                 st.Gamepad.sThumbLX, st.Gamepad.sThumbLY, st.Gamepad.sThumbRX, st.Gamepad.sThumbRY
                             };
-                            OuroborosSplitCam::OroborousLobby::Get().ProcessRawPad(static_cast<int>(ci), ps, mm, split);
+                            OuroborosSplitCam::OuroborosLobby::Get().ProcessRawPad(static_cast<int>(ci), ps, mm, split);
                         }
                     }
                 }
             }
 
             // Render Slim Modernized Split HUD (top-center compass + Ouroboros bars), Per-Half Menus,
-            // Simultaneous Split Character Creator, & Oroborous Main Menu / P1-P4 Lobby on top!
+            // Simultaneous Split Character Creator, & Ouroboros Main Menu / P1-P4 Lobby on top!
             if (rData && rData->forwarder && rData->context && rData->renderWindows[0].swapChain) {
                 float yaw1 = 0.0f, yaw2 = 0.0f;
                 {
@@ -1591,7 +1591,7 @@ namespace
     {
         auto path = logger::log_directory();
         if (!path) return;
-        *path /= "Oroborous.log";
+        *path /= "Ouroboros.log";
         auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true);
         auto log = std::make_shared<spdlog::logger>("global log", std::move(sink));
         log->set_level(spdlog::level::info);
@@ -1606,14 +1606,14 @@ namespace
         if (a_msg->type == SKSE::MessagingInterface::kPostLoad) {
             PatchAllXInputIATs();
         } else if (a_msg->type == SKSE::MessagingInterface::kPostPostLoad) {
-            OuroborosSplitCam::OroborousCharCreator::Get().AcquireSkeeInterfaces();
+            OuroborosSplitCam::OuroborosCharCreator::Get().AcquireSkeeInterfaces();
         } else if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) {
             EnsureALYSLCApi();
             PatchAllXInputIATs();
             if (auto* dh = RE::TESDataHandler::GetSingleton()) {
                 g_tdmDirMoveGlob = dh->LookupForm<RE::TESGlobal>(0x807, "TrueDirectionalMovement.esp");
             }
-            OuroborosSplitCam::OroborousFollowers::Get().InitializeOnDataLoaded(g_cfg.maxVanillaFollowers);
+            OuroborosSplitCam::OuroborosFollowers::Get().InitializeOnDataLoaded(g_cfg.maxVanillaFollowers);
             if (auto* ui = RE::UI::GetSingleton()) {
                 ui->AddEventSink<RE::MenuOpenCloseEvent>(MenuInterceptSink::GetSingleton());
             }
@@ -1624,7 +1624,7 @@ namespace
             DoorActivateHook::func = doorVtbl.write_vfunc(0x37, &DoorActivateHook::thunk);
             logger::info("[SplitCam] Installed TESObjectDOOR::Activate (vtable 0x37) hook for Co-op Load-Door Travel Voting");
         } else if (a_msg->type == SKSE::MessagingInterface::kPostLoadGame) {
-            OuroborosSplitCam::OroborousFollowers::Get().OnPostLoadGame();
+            OuroborosSplitCam::OuroborosFollowers::Get().OnPostLoadGame();
         } else if (a_msg->type == SKSE::MessagingInterface::kPreLoadGame ||
                    a_msg->type == SKSE::MessagingInterface::kNewGame) {
             std::scoped_lock lk(g_camMutex);
@@ -1633,8 +1633,8 @@ namespace
             g_needSeedBoth = true;
             g_resetCompositorPending.store(true, std::memory_order_relaxed);
             OuroborosSplitCam::SplitSlimUI::Get().CloseAll();
-            OuroborosSplitCam::OroborousCharCreator::Get().CloseAll();
-            OuroborosSplitCam::OroborousLobby::Get().OnGameLoadOrNewGame(
+            OuroborosSplitCam::OuroborosCharCreator::Get().CloseAll();
+            OuroborosSplitCam::OuroborosLobby::Get().OnGameLoadOrNewGame(
                 a_msg->type == SKSE::MessagingInterface::kNewGame);
         }
     }
@@ -1642,15 +1642,15 @@ namespace
 
 SKSEPluginInfo(
     .Version              = { 1, 0, 0, 0 },
-    .Name                 = "Oroborous",
-    .Author               = "OroborousCoop",
+    .Name                 = "Ouroboros",
+    .Author               = "Conqueror Of Sahak",
     .RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
     InitLogging();
     SKSE::Init(a_skse);
-    logger::info("Oroborous 1.0.0 (Runtime {}) build " __DATE__ " " __TIME__,
+    logger::info("Ouroboros 1.0.0 (Runtime {}) build " __DATE__ " " __TIME__,
         REL::Module::get().version().string());
     SKSE::AllocTrampoline(256);
 
