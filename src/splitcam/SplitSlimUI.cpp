@@ -5114,6 +5114,19 @@ namespace OuroborosSplitCam
                 g_fontRevive = g_fontTitle;
             }
 
+            static const char* kMmFontPath = "Data\\SKSE\\Plugins\\OuroborosMainMenu\\ConceptSystemRoman-Regular.ttf";
+            ImFont* mmKicker = g_fontSmall;
+            ImFont* mmSkyrim = g_fontRevive;
+            ImFont* mmSub    = g_fontMain;
+            ImFont* mmRow    = g_fontTitle;
+            if (std::filesystem::exists(kMmFontPath)) {
+                if (auto* f = io.Fonts->AddFontFromFileTTF(kMmFontPath, 18.0f)) mmKicker = f;
+                if (auto* f = io.Fonts->AddFontFromFileTTF(kMmFontPath, 62.0f)) mmSkyrim = f;
+                if (auto* f = io.Fonts->AddFontFromFileTTF(kMmFontPath, 24.0f)) mmSub    = f;
+                if (auto* f = io.Fonts->AddFontFromFileTTF(kMmFontPath, 27.0f)) mmRow    = f;
+            }
+            OuroborosLobby::Get().SetMainMenuFonts(mmKicker, mmSkyrim, mmSub, mmRow);
+
             ImGui_ImplDX11_Init(dev, ctx);
             g_boundDev = dev;
             g_imguiInit = true;

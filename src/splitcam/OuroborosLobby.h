@@ -7,6 +7,7 @@ struct ID3D11Device;
 struct ID3D11DeviceContext;
 struct ID3D11ShaderResourceView;
 struct ImDrawList;
+struct ImFont;
 
 namespace OuroborosSplitCam
 {
@@ -47,8 +48,9 @@ namespace OuroborosSplitCam
         bool ConsumeStartupRaceMenuSuppression();
         void AllowVanillaRaceMenuOnce();
 
-        // Loads the Ouroboros logo + all 15 Split_Screen_Lobby_Assets PNG textures via WIC -> DX11 SRVs
+        // Loads the Ouroboros Main Menu + Split_Screen_Lobby_Assets PNG textures via WIC -> DX11 SRVs
         void EnsureLogoTexture(ID3D11Device* a_dev);
+        void SetMainMenuFonts(ImFont* a_kicker, ImFont* a_skyrim, ImFont* a_sub, ImFont* a_row);
         void ReleaseResources();
 
         // Render Main Menu "CO-OP (SPLIT SCREEN)" entry AND/OR the interactive P1-P4 Controller Lobby modal
