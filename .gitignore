@@ -1,0 +1,27 @@
+# Build outputs & CMake state
+build/
+build-*/
+out/
+_deps/
+CMakeUserPresets.json
+
+# vcpkg caches & installed packages
+vcpkg/
+vcpkg_installed/
+vcpkg-cache/
+
+# Visual Studio / IDE metadata
+.vs/
+.vscode/
+*.user
+
+# Compiled binaries & debug symbols
+*.dll
+*.pdb
+*.lib
+*.exp
+*.exe
+*.obj
+*.ilk
+*.pch
+*.log
