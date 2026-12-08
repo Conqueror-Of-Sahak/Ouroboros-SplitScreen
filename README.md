@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Split-Screen</h1>
 
 <p align="center">
-  <strong>True Split-Screen Co-op (2&ndash;4 Players), Per-Player HUD, Slim Menus &amp; Character Creator SKSE64 Companion Plugin for ALYSLC</strong><br>
+  <strong>True Split-Screen Co-op (2&ndash;4 Players), Per-Player HUD, Slim Menus &amp; Character Creator SKSE64</strong><br>
   <em>Standalone Addon &mdash; Requires Joessarian's WIP mod <a href="https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op">ALYSLC (Adventurers Like You: Skyrim Local Co-op)</a></em>
 </p>
 
