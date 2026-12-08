@@ -5,15 +5,15 @@
 <h1 align="center">Ouroboros Split-Screen Plugin</h1>
 
 <p align="center">
-  <strong>True Split-Screen Co-op (2&ndash;4 Players), Per-Player HUD, Slim Menus &amp; Character Creator SKSE64</strong><br>
-  <em>Standalone Addon &mdash; Requires Joessarian's WIP mod <a href="https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op">ALYSLC (Adventurers Like You: Skyrim Local Co-op)</a></em>
+  <strong>True Native Split-Screen Engine for Skyrim SE/AE (2&ndash;4 Players) &mdash; Multi-Camera DX11 Rendering, Per-Player HUD, Slim Menus &amp; Simultaneous Character Creator</strong><br>
+  <em>Built on SKSE64 &mdash; Requires Joessarian's WIP mod <a href="https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op">ALYSLC (Adventurers Like You: Skyrim Local Co-op)</a></em>
 </p>
 
 ---
 
 ## Overview
 
-**Ouroboros Split-Screen** (`Oroborous.dll`) is an independent, standalone **SKSE64** companion plugin for Skyrim Special Edition / Anniversary Edition (`1.5.97` &amp; `1.6.1170` via CommonLibSSE-NG) that adds true **split-screen local co-op** (2-player vertical split-screen live now, with up to 4-player lobby &amp; multi-viewport split-screen in development) alongside [ALYSLC](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op).
+**Ouroboros Split-Screen** (`Oroborous.dll`) is a native **SKSE64 / DirectX 11 split-screen engine** for Skyrim Special Edition &amp; Anniversary Edition (`1.5.97` &amp; `1.6.1170` via CommonLibSSE-NG) that brings **true multi-camera split-screen** (2-player vertical split-screen live now, expanding to 4-player split-screen), independent per-player HUD &amp; menus, and simultaneous character creation to [ALYSLC](https://github.com/Joessarian/Adventurers-Like-You-Skyrim-Local-Co-op).
 
 Ouroboros bundles **zero** ALYSLC binaries or scripts &mdash; it communicates purely at runtime through ALYSLC's SKSE plugin API (`ALYSLC_API.h`). Users download and install ALYSLC directly from its own page and load Ouroboros alongside it.
 
