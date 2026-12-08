@@ -265,7 +265,8 @@ namespace
         const bool nativePopupOpen =
             ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME) ||
             ui->IsMenuOpen(RE::MessageBoxMenu::MENU_NAME) ||
-            ui->IsMenuOpen(RE::TutorialMenu::MENU_NAME);
+            ui->IsMenuOpen(RE::TutorialMenu::MENU_NAME) ||
+            ui->IsMenuOpen("CustomMenu");
         g_dialogueOpen.store(nativePopupOpen, std::memory_order_relaxed);
 
         // Keep split-screen ACTIVE during DialogueMenu so both players keep their own clean cameras

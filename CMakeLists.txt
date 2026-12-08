@@ -41,6 +41,8 @@ add_library(Ouroboros SHARED
     src/splitcam/OuroborosLobby.cpp
     src/splitcam/OuroborosCharCreator.h
     src/splitcam/OuroborosCharCreator.cpp
+    src/splitcam/OuroborosAlyslcSkin.h
+    src/splitcam/OuroborosAlyslcSkin.cpp
     src/splitcam/OuroborosFollowers.h
     src/splitcam/OuroborosFollowers.cpp
     src/splitcam/SplitSlimUI.h

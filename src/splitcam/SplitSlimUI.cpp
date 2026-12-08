@@ -7,6 +7,7 @@
 #include "splitcam/SplitSlimUI.h"
 #include "splitcam/OuroborosLobby.h"
 #include "splitcam/OuroborosCharCreator.h"
+#include "splitcam/OuroborosAlyslcSkin.h"
 #include "splitcam/OuroborosFollowers.h"
 #include "api/ALYSLC_API.h"
 #include "ui/OuroborosConstellationContours.h"
@@ -454,11 +455,12 @@ namespace OuroborosSplitCam
         // ImGui DX11 state (fonts scaled +35% for crystal-clear 1440p readability)
         bool                         g_imguiInit = false;
         ID3D11Device*                g_boundDev = nullptr;
-        ImFont*                      g_fontMain   = nullptr; // 24px
-        ImFont*                      g_fontSmall  = nullptr; // 19.5px
-        ImFont*                      g_fontTitle  = nullptr; // 28px
-        ImFont*                      g_fontPrompt = nullptr; // 32px Bold (Interact / Door / Hold Loot)
-        ImFont*                      g_fontRevive = nullptr; // 36px Bold (Revive / Downed / Urgent)
+        ImFont*                      g_fontMain    = nullptr; // 24px
+        ImFont*                      g_fontSmall   = nullptr; // 19.5px
+        ImFont*                      g_fontTitle   = nullptr; // 28px
+        ImFont*                      g_fontCreator = nullptr; // 29px (Character Creator & ALYSLC Menus, 2.6m couch)
+        ImFont*                      g_fontPrompt  = nullptr; // 32px Bold (Interact / Door / Hold Loot)
+        ImFont*                      g_fontRevive  = nullptr; // 36px Bold (Revive / Downed / Urgent)
         bool                         g_hudWasHidden = false;
         std::chrono::steady_clock::time_point g_lastFrameTP = std::chrono::steady_clock::now();
         double                       g_timeSec = 0.0;
@@ -5091,13 +5093,15 @@ namespace OuroborosSplitCam
             io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 
             if (std::filesystem::exists("C:\\Windows\\Fonts\\segoeui.ttf")) {
-                g_fontMain  = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 24.0f);
-                g_fontSmall = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 19.5f);
-                g_fontTitle = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 28.0f);
+                g_fontMain    = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 24.0f);
+                g_fontSmall   = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 19.5f);
+                g_fontTitle   = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 28.0f);
+                g_fontCreator = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 29.0f);
             } else {
-                g_fontMain  = io.Fonts->AddFontDefault();
-                g_fontSmall = g_fontMain;
-                g_fontTitle = g_fontMain;
+                g_fontMain    = io.Fonts->AddFontDefault();
+                g_fontSmall   = g_fontMain;
+                g_fontTitle   = g_fontMain;
+                g_fontCreator = g_fontMain;
             }
             if (std::filesystem::exists("C:\\Windows\\Fonts\\segoeuib.ttf")) {
                 g_fontPrompt = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeuib.ttf", 32.0f);
@@ -6031,9 +6035,15 @@ namespace OuroborosSplitCam
             }
 
             if (OuroborosCharCreator::Get().IsAnyOpen()) {
+                if (g_fontCreator) ImGui::PushFont(g_fontCreator);
                 OuroborosCharCreator::Get().TickMainThreadAndRender(dl, halfW, H, swapRef, dt);
+                if (g_fontCreator) ImGui::PopFont();
             }
         }
+
+        if (g_fontCreator) ImGui::PushFont(g_fontCreator);
+        OuroborosAlyslcSkin::Get().TickAndRender(dl, W, H, dt, mainMenuOpen);
+        if (g_fontCreator) ImGui::PopFont();
 
         OuroborosLobby::Get().RenderOverlay(dl, W, H, dt, mainMenuOpen, a_info.splitActive, swapRef);
 

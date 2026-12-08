@@ -137,8 +137,7 @@ namespace OuroborosSplitCam
             return s_api;
         }
 
-        // 3D Skyrim-Gold Ouroboros Sprite + 15 Split_Screen_Lobby_Assets DX11 textures
-        ComPtr<ID3D11ShaderResourceView>              g_logoSRV;
+        // 15 Split_Screen_Lobby_Assets DX11 textures (no Main Menu logo sprite)
         ComPtr<ID3D11ShaderResourceView>              g_texFrame;
         ComPtr<ID3D11ShaderResourceView>              g_texSlot;
         ComPtr<ID3D11ShaderResourceView>              g_texChoosePos;
@@ -280,12 +279,21 @@ namespace OuroborosSplitCam
             }
         }
 
-        // Native Scaleform MainMenu ("StartMenu.swf") injection state
+        // Native Scaleform MainMenu ("StartMenu.swf") & Ouroboros UI Theme injection state
         constexpr double                 kOuroborosSplitScreenMenuIndex = 9999.0;
+        constexpr double                 kOuroborosMainScale = 720.0 / 941.0;
         std::atomic<bool>                g_nativeMenuInjected{ false };
+        std::atomic<bool>                g_ouroborosThemeActive{ false };
+        std::atomic<bool>                g_ouroborosTitleActive{ false };
+        std::atomic<bool>                g_ouroborosMenuHome{ true };
+        std::atomic<bool>                g_splitRowFocused{ false };
+        std::atomic<bool>                g_splitRowHovered{ false };
+        std::atomic<int>                 g_mainListSelectedIndex{ 0 };
+        std::atomic<int>                 g_topNativeMainIdx{ 0 };
         std::atomic<bool>                g_scaleformSyncInFlight{ false };
         std::atomic<bool>                g_scaleformForceSync{ false };
         double                           g_lastScaleformSyncSec{ 0.0 };
+        double                           g_themeAttachStartSec{ 0.0 };
 
         class MainListPressHandler : public RE::GFxFunctionHandler
         {
@@ -305,6 +313,133 @@ namespace OuroborosSplitCam
                 }
             }
         };
+
+        class TitleGamepadConnectedHandler : public RE::GFxFunctionHandler
+        {
+        public:
+            void Call(Params& a_params) override
+            {
+                bool anyConn = false;
+                {
+                    std::scoped_lock lk(g_lobMtx);
+                    for (const auto& s : g_slots) {
+                        if (s.connected) {
+                            anyConn = true;
+                            break;
+                        }
+                    }
+                }
+                auto* input = RE::BSInputDeviceManager::GetSingleton();
+                if (a_params.retVal) {
+                    a_params.retVal->SetBoolean(anyConn && input && input->IsGamepadEnabled());
+                }
+            }
+        };
+
+        class SplitRowRollOverHandler : public RE::GFxFunctionHandler
+        {
+        public:
+            void Call(Params&) override
+            {
+                g_splitRowHovered.store(true, std::memory_order_relaxed);
+                g_scaleformForceSync.store(true, std::memory_order_relaxed);
+            }
+        };
+
+        class SplitRowRollOutHandler : public RE::GFxFunctionHandler
+        {
+        public:
+            void Call(Params&) override
+            {
+                g_splitRowHovered.store(false, std::memory_order_relaxed);
+                g_scaleformForceSync.store(true, std::memory_order_relaxed);
+            }
+        };
+
+        class SplitRowReleaseHandler : public RE::GFxFunctionHandler
+        {
+        public:
+            void Call(Params&) override
+            {
+                g_splitRowFocused.store(false, std::memory_order_relaxed);
+                g_splitRowHovered.store(false, std::memory_order_relaxed);
+                g_scaleformForceSync.store(true, std::memory_order_relaxed);
+                logger::info("[OuroborosLobby] Ouroboros UI MainMenu 'Split Screen' clicked!");
+                OuroborosLobby::Get().OpenLobbyFromMainMenu();
+            }
+        };
+
+        void EnsureStartMenuTranslations()
+        {
+            static std::atomic<bool> s_done{ false };
+            if (s_done.load(std::memory_order_relaxed)) return;
+
+            auto* sm = RE::BSScaleformManager::GetSingleton();
+            if (!sm) return;
+            RE::BSScaleformTranslator* tr = sm->translator;
+            RE::GPtr<RE::BSScaleformTranslator> stateTr;
+            if (!tr && sm->loader) {
+                stateTr = sm->loader->GetState<RE::BSScaleformTranslator>(RE::GFxState::StateType::kTranslator);
+                tr = stateTr.get();
+            }
+            if (!tr) return;
+
+            struct KV { const wchar_t* k; const wchar_t* v; };
+            static constexpr std::array<KV, 12> kStartPairs = {{
+                { L"$CRS_START_PLAYTIME",                       L"PLAY TIME" },
+                { L"$CRS_START_DATE",                           L"DATE" },
+                { L"$CRS_START_LOCATION",                       L"LOCATION" },
+                { L"$CRS_START_CHARACTERS",                     L"CHARACTERS" },
+                { L"$CRS_START_SAVES",                          L"SAVES" },
+                { L"$CRS_START_SELECT_CHARACTER_TO_VIEW_SAVES", L"Select a character to view saves." },
+                { L"$CRS_START_CONTINUE_CONFIRM",               L"Continue from this save?" },
+                { L"$CRS_START_NO_SAVES",                       L"No saves found." },
+                { L"$CRS_START_PREVIEW_FAILED",                 L"Save preview unavailable." },
+                { L"$CRS_START_SAVE_CORRUPT",                   L"This save is corrupt." },
+                { L"$CRS_START_SAVE_OBSOLETE",                  L"This save is obsolete." },
+                { L"$CRS_START_QUIT_CONFIRM",                   L"Quit to desktop?" }
+            }};
+            for (const auto& kv : kStartPairs) {
+                RE::BSFixedStringW key(kv.k);
+                RE::BSFixedStringW val(kv.v);
+                auto it = tr->translator.translationMap.find(key);
+                if (it != tr->translator.translationMap.end()) {
+                    it->second = std::move(val);
+                } else {
+                    tr->translator.translationMap.emplace(std::move(key), std::move(val));
+                }
+            }
+            s_done.store(true, std::memory_order_relaxed);
+            logger::info("[OuroborosLobby] Registered {} StartMenu translation keys.", kStartPairs.size());
+        }
+
+        void SetMainForegroundHidden(RE::GFxValue& a_root, RE::GFxValue& a_menuMc, bool a_hide)
+        {
+            static constexpr std::array<const char*, 9> kNames = {
+                "MainList", "MainListHolder", "MainRowBackground_mc", "Logo_mc", "GameLogo_mc",
+                "VersionText", "HVersionText", "FooterRule_mc", "FooterLowerRule_mc"
+            };
+            for (auto* parent : { &a_root, &a_menuMc }) {
+                if (!parent->IsDisplayObject()) continue;
+                for (const char* name : kNames) {
+                    RE::GFxValue node, vis, saved;
+                    if (!parent->GetMember(name, &node) || !node.IsDisplayObject()) continue;
+                    if (a_hide) {
+                        if (!node.GetMember("__OuroborosTitleVisible", &saved) || saved.IsUndefined()) {
+                            if (!node.GetMember("_visible", &vis)) vis = RE::GFxValue(true);
+                            node.SetMember("__OuroborosTitleVisible", vis);
+                        }
+                        if (node.GetMember("_visible", &vis) && vis.IsBool() && vis.GetBool()) {
+                            node.SetMember("__OuroborosTitleVisible", vis);
+                        }
+                        node.SetMember("_visible", RE::GFxValue(false));
+                    } else if (node.GetMember("__OuroborosTitleVisible", &saved) && !saved.IsUndefined()) {
+                        node.SetMember("_visible", saved);
+                        node.DeleteMember("__OuroborosTitleVisible");
+                    }
+                }
+            }
+        }
 
         // WIC straight-alpha PNG loader for the 15 Split_Screen_Lobby_Assets textures!
         IWICImagingFactory* GetWicFactory()
@@ -647,12 +782,18 @@ namespace OuroborosSplitCam
         {
             if (!a_mainMenuOpen) {
                 g_nativeMenuInjected.store(false, std::memory_order_relaxed);
+                g_ouroborosThemeActive.store(false, std::memory_order_relaxed);
+                g_ouroborosTitleActive.store(false, std::memory_order_relaxed);
+                g_ouroborosMenuHome.store(true, std::memory_order_relaxed);
+                g_splitRowFocused.store(false, std::memory_order_relaxed);
+                g_splitRowHovered.store(false, std::memory_order_relaxed);
+                g_themeAttachStartSec = 0.0;
                 return;
             }
 
             const double now = NowSec();
             const bool forced = g_scaleformForceSync.exchange(false, std::memory_order_relaxed);
-            if (!forced && (now - g_lastScaleformSyncSec) < 0.25) {
+            if (!forced && (now - g_lastScaleformSyncSec) < 0.05) {
                 return;
             }
             if (g_scaleformSyncInFlight.exchange(true, std::memory_order_acq_rel)) {
@@ -678,22 +819,109 @@ namespace OuroborosSplitCam
                 if (!mm || !mm->uiMovie) return;
                 RE::GFxMovieView* movie = mm->uiMovie.get();
 
+                EnsureStartMenuTranslations();
+
+                RE::GFxValue root;
+                if (!movie->GetVariable(&root, "_root") || !root.IsDisplayObject()) {
+                    return;
+                }
+
                 RE::GFxValue menuMc;
                 if (!movie->GetVariable(&menuMc, "_root.MenuHolder.Menu_mc") || !menuMc.IsObject()) {
                     if (!movie->GetVariable(&menuMc, "_root.Menu_mc") || !menuMc.IsObject()) {
-                        return;
+                        menuMc = root;
+                    }
+                }
+
+                // Attach Ouroboros UI Main Menu theme SWF ONLY to MainMenu
+                static const bool s_hasOuroborosTheme = std::filesystem::exists("Data\\Interface\\Ouroboros\\ouroboros_theme.swf");
+                if (s_hasOuroborosTheme) {
+                    RE::GFxValue padFn;
+                    if (!root.GetMember("__OuroborosTitleGamepadConnected", &padFn) || padFn.IsUndefined()) {
+                        auto* h = new TitleGamepadConnectedHandler();
+                        movie->CreateFunction(&padFn, h);
+                        h->Release();
+                        root.SetMember("__OuroborosTitleGamepadConnected", padFn);
+                    }
+                    root.SetMember("__OuroborosMenuKind", RE::GFxValue("startmenu"));
+                    root.SetMember("__OuroborosFogDurationMs", RE::GFxValue(450.0));
+                    root.SetMember("__OuroborosSurfaceAlpha", RE::GFxValue(100.0));
+                    root.SetMember("__OuroborosFogWhite", RE::GFxValue(false));
+                    root.SetMember("__OuroborosContactDepth50", RE::GFxValue(1.0));
+
+                    RE::GFxValue driverClip;
+                    if (!root.GetMember("__OuroborosThemeDriver", &driverClip) || !driverClip.IsDisplayObject()) {
+                        RE::GFxValue pending;
+                        const bool isPending = root.GetMember("__OuroborosThemeLoading", &pending) && pending.IsBool() && pending.GetBool();
+                        if (!isPending) {
+                            int depth = 32000;
+                            for (; depth < 32016; ++depth) {
+                                RE::GFxValue occupied, arg(static_cast<double>(depth));
+                                if (!root.Invoke("getInstanceAtDepth", &occupied, &arg, 1) || !occupied.IsDisplayObject()) {
+                                    break;
+                                }
+                            }
+                            if (depth < 32016 && root.CreateEmptyMovieClip(&driverClip, "__OuroborosThemeDriver", depth)) {
+                                driverClip.SetMember("hitTestDisable", RE::GFxValue(true));
+                                driverClip.SetMember("tabEnabled", RE::GFxValue(false));
+                                driverClip.SetMember("focusEnabled", RE::GFxValue(false));
+                                root.SetMember("__OuroborosThemeLoading", RE::GFxValue(true));
+                                g_themeAttachStartSec = NowSec();
+                                SetMainForegroundHidden(root, menuMc, true);
+                                RE::GFxValue src("Ouroboros/ouroboros_theme.swf");
+                                if (!driverClip.Invoke("loadMovie", nullptr, &src, 1)) {
+                                    root.SetMember("__OuroborosThemeLoading", RE::GFxValue(false));
+                                    root.DeleteMember("__OuroborosThemeDriver");
+                                    SetMainForegroundHidden(root, menuMc, false);
+                                    logger::warn("[OuroborosLobby] Failed to load Ouroboros/ouroboros_theme.swf on MainMenu.");
+                                } else {
+                                    logger::info("[OuroborosLobby] Requested Ouroboros UI MainMenu skin (startmenu).");
+                                }
+                            }
+                        }
                     }
                 }
 
                 RE::GFxValue mainList;
                 if (!menuMc.GetMember("MainList", &mainList) || !mainList.IsObject()) {
-                    return;
+                    if (!menuMc.GetMember("MainListHolder", &mainList) || !mainList.IsObject() ||
+                        !mainList.GetMember("List_mc", &mainList) || !mainList.IsObject()) {
+                        return;
+                    }
                 }
 
-                // Pause native MainList input/selection while Ouroboros Lobby overlay is open
                 const bool lobbyOpen = g_lobbyOpen.load(std::memory_order_relaxed);
                 mainList.SetMember("disableSelection", RE::GFxValue(lobbyOpen));
                 mainList.SetMember("disableInput", RE::GFxValue(lobbyOpen));
+                mainList.SetMember("bDisableSelection", RE::GFxValue(lobbyOpen));
+                mainList.SetMember("bDisableInput", RE::GFxValue(lobbyOpen));
+
+                // Sync MainList state & Ouroboros UI theme readiness
+                RE::GFxValue titleActiveVal, themeReadyVal, stateVal, prefsClip, selIdxVal;
+                const bool titleActive = root.GetMember("__OuroborosTitleActive", &titleActiveVal) && titleActiveVal.IsBool() && titleActiveVal.GetBool();
+                const bool themeReady  = root.GetMember("__OuroborosThemeReady", &themeReadyVal) && themeReadyVal.IsNumber() && themeReadyVal.GetNumber() >= 44.0;
+                g_ouroborosTitleActive.store(titleActive, std::memory_order_relaxed);
+                g_ouroborosThemeActive.store(themeReady, std::memory_order_relaxed);
+
+                if (s_hasOuroborosTheme && !themeReady && g_themeAttachStartSec > 0.0 && (NowSec() - g_themeAttachStartSec) > 3.0) {
+                    SetMainForegroundHidden(root, menuMc, false);
+                }
+
+                bool isHome = !stateVal.IsString();
+                if (menuMc.GetMember("currentState", &stateVal) && stateVal.IsString()) {
+                    isHome = (std::string_view(stateVal.GetString()) == "Main");
+                }
+                if (root.GetMember("__OuroborosPortalSettings49", &prefsClip) && prefsClip.IsDisplayObject()) {
+                    RE::GFxValue pv;
+                    if (prefsClip.GetMember("_visible", &pv) && pv.IsBool() && pv.GetBool()) {
+                        isHome = false;
+                    }
+                }
+                g_ouroborosMenuHome.store(isHome, std::memory_order_relaxed);
+
+                if (mainList.GetMember("selectedIndex", &selIdxVal) && selIdxVal.IsNumber()) {
+                    g_mainListSelectedIndex.store(static_cast<int>(selIdxVal.GetNumber()), std::memory_order_relaxed);
+                }
 
                 RE::GFxValue entryList;
                 if (!mainList.GetMember("entryList", &entryList) || !entryList.IsArray()) {
@@ -701,17 +929,126 @@ namespace OuroborosSplitCam
                 }
                 const std::uint32_t count = entryList.GetArraySize();
                 if (count < 2) {
-                    return; // Wait until StartMenu.setupMainMenu populates CONTINUE / NEW / LOAD
+                    return;
                 }
+
+                int topNative = 0;
+                {
+                    RE::GFxValue e0, disVal;
+                    if (entryList.GetElement(0, &e0) && e0.IsObject() &&
+                        e0.GetMember("disabled", &disVal) && disVal.IsBool() && disVal.GetBool()) {
+                        topNative = 1;
+                    }
+                }
+                g_topNativeMainIdx.store(topNative, std::memory_order_relaxed);
 
                 bool armed = false;
                 {
                     std::scoped_lock lk(g_lobMtx);
                     armed = g_coopArmed;
                 }
-                const char* desiredLabel = armed ? "SPLIT SCREEN [ARMED]" : "SPLIT SCREEN";
 
-                // Check if our SPLIT SCREEN entry is already in MainList.entryList
+                // Always keep vanilla Skyrim logo hidden on MainMenu
+                for (const char* logoName : { "Logo_mc", "GameLogo_mc" }) {
+                    RE::GFxValue lc;
+                    if (menuMc.GetMember(logoName, &lc) && lc.IsDisplayObject()) lc.SetMember("_visible", RE::GFxValue(false));
+                    if (root.GetMember(logoName, &lc) && lc.IsDisplayObject()) root.SetMember(logoName, lc), lc.SetMember("_visible", RE::GFxValue(false));
+                }
+
+                if (themeReady) {
+                    const char* rowLabel = armed ? "Split Screen [Armed]" : "Split Screen";
+                    RE::GFxValue splitRow;
+                    if (!root.GetMember("__OuroborosSplitScreenRow", &splitRow) || !splitRow.IsDisplayObject()) {
+                        RE::GFxValue driver, ctrl, engr, mainObj;
+                        if (root.GetMember("__OuroborosThemeDriver", &driver) && driver.IsDisplayObject() &&
+                            driver.GetMember("__crController", &ctrl) && ctrl.IsObject() &&
+                            ctrl.GetMember("engraved", &engr) && engr.IsObject() &&
+                            engr.GetMember("main", &mainObj) && mainObj.IsObject()) {
+                            RE::GFxValue mkArgs[4]{
+                                RE::GFxValue(60.0 * kOuroborosMainScale),
+                                RE::GFxValue(355.0 * kOuroborosMainScale),
+                                RE::GFxValue(rowLabel),
+                                RE::GFxValue("__OuroborosSplitScreenRow")
+                            };
+                            mainObj.Invoke("makeRow", &splitRow, mkArgs, 4);
+                        }
+                        if (splitRow.IsDisplayObject()) {
+                            splitRow.SetMember("__OuroborosPersistentNav", RE::GFxValue(true));
+
+                            RE::GFxValue fnOver, fnOut, fnRel;
+                            auto* hOver = new SplitRowRollOverHandler();
+                            movie->CreateFunction(&fnOver, hOver);
+                            hOver->Release();
+                            splitRow.SetMember("onRollOver", fnOver);
+
+                            auto* hOut = new SplitRowRollOutHandler();
+                            movie->CreateFunction(&fnOut, hOut);
+                            hOut->Release();
+                            splitRow.SetMember("onRollOut", fnOut);
+
+                            auto* hRel = new SplitRowReleaseHandler();
+                            movie->CreateFunction(&fnRel, hRel);
+                            hRel->Release();
+                            splitRow.SetMember("onRelease", fnRel);
+
+                            logger::info("[OuroborosLobby] Added Ouroboros UI plaque entry 'Split Screen' above Continue.");
+                        }
+                    }
+
+                    if (splitRow.IsDisplayObject()) {
+                        const bool showRow = !titleActive && isHome && !lobbyOpen;
+                        splitRow.SetMember("_visible", RE::GFxValue(showRow));
+                        splitRow.SetMember("enabled", RE::GFxValue(showRow));
+
+                        RE::GFxValue lbl;
+                        if (splitRow.GetMember("Label", &lbl) && lbl.IsDisplayObject()) {
+                            RE::GFxValue curTxt;
+                            if (!lbl.GetMember("text", &curTxt) || !curTxt.IsString() ||
+                                std::string_view(curTxt.GetString()) != rowLabel) {
+                                lbl.SetMember("text", RE::GFxValue(rowLabel));
+                            }
+                            const bool lit = showRow && (g_splitRowFocused.load(std::memory_order_relaxed) ||
+                                                         g_splitRowHovered.load(std::memory_order_relaxed));
+                            lbl.SetMember("textColor", RE::GFxValue(lit ? static_cast<double>(0xF3E9D4) : static_cast<double>(0xE0E0E0)));
+
+                            RE::GFxValue gem;
+                            if (splitRow.GetMember("Gem", &gem) && gem.IsDisplayObject()) {
+                                gem.SetMember("_alpha", RE::GFxValue(lit ? 100.0 : 0.0));
+                                gem.SetMember("_xscale", RE::GFxValue(100.0));
+                                gem.SetMember("_yscale", RE::GFxValue(100.0));
+                                gem.SetMember("_x", RE::GFxValue(0.0));
+                                gem.SetMember("_y", RE::GFxValue(0.0));
+                            }
+                        }
+
+                        // Dim native Continue/NewGame highlight while controller is focused on Split Screen
+                        if (g_splitRowFocused.load(std::memory_order_relaxed) && showRow) {
+                            for (int ri = 0; ri < 4; ++ri) {
+                                char rName[32];
+                                std::snprintf(rName, sizeof(rName), "__OuroborosPortalRow%d", ri);
+                                RE::GFxValue portalRow, gem, rLbl;
+                                if (root.GetMember(rName, &portalRow) && portalRow.IsDisplayObject()) {
+                                    if (portalRow.GetMember("Gem", &gem) && gem.IsDisplayObject()) {
+                                        gem.SetMember("_alpha", RE::GFxValue(0.0));
+                                    }
+                                    if (portalRow.GetMember("Label", &rLbl) && rLbl.IsDisplayObject()) {
+                                        rLbl.SetMember("textColor", RE::GFxValue(static_cast<double>(0xE0E0E0)));
+                                    }
+                                }
+                            }
+                        }
+                        g_nativeMenuInjected.store(true, std::memory_order_relaxed);
+                    }
+                    return;
+                }
+
+                if (s_hasOuroborosTheme) {
+                    // Wait cleanly until OuroborosTheme finishes loading before fallback injection
+                    return;
+                }
+
+                // Fallback for non-Ouroboros vanilla MainMenu if ouroboros_theme.swf is absent
+                const char* desiredLabel = armed ? "SPLIT SCREEN [ARMED]" : "SPLIT SCREEN";
                 std::int32_t foundIdx = -1;
                 for (std::uint32_t i = 0; i < count; ++i) {
                     RE::GFxValue item;
@@ -730,14 +1067,14 @@ namespace OuroborosSplitCam
                     }
                 }
 
-                // Ensure our Scaleform itemPress listener is registered once on menuMc
                 RE::GFxValue existingListener;
                 if (!menuMc.GetMember("_ouroborosListener", &existingListener) || !existingListener.IsObject()) {
-                    static RE::GPtr<MainListPressHandler> s_pressHandler(new MainListPressHandler());
+                    auto* pressHandler = new MainListPressHandler();
                     RE::GFxValue listenerObj;
                     movie->CreateObject(&listenerObj);
                     RE::GFxValue fnVal;
-                    movie->CreateFunction(&fnVal, s_pressHandler.get());
+                    movie->CreateFunction(&fnVal, pressHandler);
+                    pressHandler->Release();
                     listenerObj.SetMember("onOuroborosPress", fnVal);
                     menuMc.SetMember("_ouroborosListener", listenerObj);
 
@@ -750,7 +1087,6 @@ namespace OuroborosSplitCam
                 }
 
                 if (foundIdx < 0) {
-                    // Place right after CONTINUE (index 1), or at index 0 right above NEW if no save exists!
                     std::uint32_t insertIdx = 0;
                     RE::GFxValue firstItem;
                     if (entryList.GetElement(0, &firstItem) && firstItem.IsObject()) {
@@ -1021,10 +1357,59 @@ namespace OuroborosSplitCam
         sl.prevRT = rtNow;
 
         const bool open = g_lobbyOpen.load(std::memory_order_relaxed);
+        const float lx = static_cast<float>(a_ioPad.thumbLX) / 32767.0f;
+        const float ly = static_cast<float>(a_ioPad.thumbLY) / 32767.0f;
+        const bool stL = (lx < -0.55f), stR = (lx > 0.55f), stU = (ly > 0.55f), stD = (ly < -0.55f);
+
         if (!open) {
+            const bool titleActive = g_ouroborosTitleActive.load(std::memory_order_relaxed);
+            const bool upEdge   = ((edge & kPadUp) != 0)   || (stU && !sl.stickLatchU);
+            const bool downEdge = ((edge & kPadDown) != 0) || (stD && !sl.stickLatchD);
+            sl.stickLatchU = stU;
+            sl.stickLatchD = stD;
+
+            // Navigate controller focus onto & off Ouroboros UI's top 'Split Screen' plaque row
+            if (!titleActive && a_mainMenuOpen &&
+                g_ouroborosThemeActive.load(std::memory_order_relaxed) &&
+                g_ouroborosMenuHome.load(std::memory_order_relaxed)) {
+                if (!g_splitRowFocused.load(std::memory_order_relaxed)) {
+                    if (upEdge && g_mainListSelectedIndex.load(std::memory_order_relaxed) <= g_topNativeMainIdx.load(std::memory_order_relaxed)) {
+                        g_splitRowFocused.store(true, std::memory_order_relaxed);
+                        g_scaleformForceSync.store(true, std::memory_order_relaxed);
+                        a_ioPad.buttons = 0;
+                        a_ioPad.thumbLY = 0;
+                        return true;
+                    }
+                } else {
+                    if (edge & kPadA) {
+                        g_splitRowFocused.store(false, std::memory_order_relaxed);
+                        g_lobbyOpen.store(true, std::memory_order_relaxed);
+                        g_scaleformForceSync.store(true, std::memory_order_relaxed);
+                        for (auto& s : g_slots) s.ready = false;
+                        RefreshHidFamiliesLocked();
+                        a_ioPad.buttons = 0;
+                        return true;
+                    }
+                    if (downEdge || (edge & kPadB)) {
+                        g_splitRowFocused.store(false, std::memory_order_relaxed);
+                        g_scaleformForceSync.store(true, std::memory_order_relaxed);
+                        a_ioPad.buttons = 0;
+                        a_ioPad.thumbLY = 0;
+                        return true;
+                    }
+                    if (upEdge) {
+                        a_ioPad.buttons = 0;
+                        a_ioPad.thumbLY = 0;
+                        return true;
+                    }
+                }
+            }
+
             // On MainMenu, pressing [Y] on any controller immediately opens "CO-OP (SPLIT SCREEN)" Lobby!
-            if (a_mainMenuOpen && (edge & kPadY)) {
+            if (a_mainMenuOpen && !titleActive && (edge & kPadY)) {
+                g_splitRowFocused.store(false, std::memory_order_relaxed);
                 g_lobbyOpen.store(true, std::memory_order_relaxed);
+                g_scaleformForceSync.store(true, std::memory_order_relaxed);
                 for (auto& s : g_slots) s.ready = false;
                 RefreshHidFamiliesLocked();
                 a_ioPad.buttons = 0;
@@ -1047,9 +1432,6 @@ namespace OuroborosSplitCam
         }
 
         // Left Stick + D-Pad smoothly move controller & label between Center and visible screen slots
-        const float lx = static_cast<float>(a_ioPad.thumbLX) / 32767.0f;
-        const float ly = static_cast<float>(a_ioPad.thumbLY) / 32767.0f;
-        const bool stL = (lx < -0.55f), stR = (lx > 0.55f), stU = (ly > 0.55f), stD = (ly < -0.55f);
         const bool moveL = ((edge & kPadLeft)  != 0) || (stL && !sl.stickLatchL);
         const bool moveR = ((edge & kPadRight) != 0) || (stR && !sl.stickLatchR);
         const bool moveU = (stU && !sl.stickLatchU) || (!a_mainMenuOpen && (edge & kPadUp)   != 0);
@@ -1153,36 +1535,7 @@ namespace OuroborosSplitCam
         g_logoDev = a_dev;
         g_logoTried = true;
 
-        // 1. Existing MainMenu badge icon (.rgba)
-        g_logoSRV.Reset();
-        {
-            const std::filesystem::path p = "Data\\SKSE\\Plugins\\OuroborosLogo.rgba";
-            std::ifstream f(p, std::ios::binary);
-            if (f) {
-                std::uint32_t w = 0, h = 0;
-                f.read(reinterpret_cast<char*>(&w), 4);
-                f.read(reinterpret_cast<char*>(&h), 4);
-                if (w > 0 && h > 0 && w <= 1024 && h <= 1024) {
-                    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(w) * h * 4u);
-                    f.read(reinterpret_cast<char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
-                    if (f) {
-                        D3D11_TEXTURE2D_DESC td{};
-                        td.Width = w; td.Height = h; td.MipLevels = 1; td.ArraySize = 1;
-                        td.Format = DXGI_FORMAT_R8G8B8A8_UNORM; td.SampleDesc.Count = 1;
-                        td.Usage = D3D11_USAGE_IMMUTABLE; td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-                        D3D11_SUBRESOURCE_DATA sd{ pixels.data(), w * 4u, 0 };
-                        ComPtr<ID3D11Texture2D> tex;
-                        if (SUCCEEDED(a_dev->CreateTexture2D(&td, &sd, &tex)) && tex) {
-                            D3D11_SHADER_RESOURCE_VIEW_DESC srvd{};
-                            srvd.Format = td.Format; srvd.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D; srvd.Texture2D.MipLevels = 1;
-                            a_dev->CreateShaderResourceView(tex.Get(), &srvd, &g_logoSRV);
-                        }
-                    }
-                }
-            }
-        }
-
-        // 2. Load the 15 Split_Screen_Lobby_Assets PNG sprites via WIC -> DX11 SRVs
+        // Load the 15 Split_Screen_Lobby_Assets PNG sprites via WIC -> DX11 SRVs
         const std::filesystem::path base = "Data\\SKSE\\Plugins\\OuroborosLobby";
         g_texFrame     = LoadPngSRV(a_dev, base / "ui" / "screen-frame.png");
         g_texSlot      = LoadPngSRV(a_dev, base / "ui" / "empty-slot.png");
@@ -1201,7 +1554,6 @@ namespace OuroborosSplitCam
 
     void OuroborosLobby::ReleaseResources()
     {
-        g_logoSRV.Reset();
         g_texFrame.Reset();
         g_texSlot.Reset();
         g_texChoosePos.Reset();
@@ -1266,57 +1618,49 @@ namespace OuroborosSplitCam
 
         const bool open = g_lobbyOpen.load(std::memory_order_relaxed);
 
-        // ---- 1. MAIN MENU ENTRY / STATUS (when lobby is closed) ----
+        // ---- 1. MAIN MENU STATUS (when lobby is closed; NO logo badge!) ----
         if (a_mainMenuOpen && !open) {
+            const bool titleNow = g_ouroborosTitleActive.load(std::memory_order_relaxed);
             const bool nativeOk = g_nativeMenuInjected.load(std::memory_order_relaxed);
             const float bxRight = a_screenW - 44.0f;
             float toastY = 38.0f;
 
-            if (!nativeOk || g_coopArmed) {
-                const float bw = nativeOk ? 416.0f : 460.0f;
-                const float bh = nativeOk ? 68.0f : 90.0f;
+            if (!titleNow && (g_coopArmed || !nativeOk)) {
+                const float bw = g_coopArmed ? 380.0f : 420.0f;
+                const float bh = 68.0f;
                 const float bx = bxRight - bw;
                 const float by = 38.0f;
                 const ImVec2 lo{ bx, by }, hi{ bx + bw, by + bh };
                 const bool hov = inRect(lo, hi);
 
-                const ImU32 bgCol = hov ? IM_COL32(18, 30, 24, 242) : IM_COL32(10, 14, 13, 212);
+                const ImU32 bgCol = hov ? IM_COL32(18, 28, 24, 240) : IM_COL32(10, 14, 13, 215);
                 const ImU32 brdCol = (hov || g_coopArmed)
                     ? kPlayerAccents[0]
-                    : IM_COL32(210, 224, 218, 165);
+                    : kColGoldDim;
                 const ImU32 titleCol = hov
                     ? IM_COL32(255, 255, 255, 255)
-                    : IM_COL32(242, 248, 246, 255);
+                    : kColText;
                 const ImU32 subCol = g_coopArmed
                     ? kPlayerAccents[0]
-                    : IM_COL32(172, 194, 186, 225);
+                    : kColMuted;
 
                 a_dl->AddRectFilled(lo, hi, bgCol, 6.0f);
-                a_dl->AddRect(lo, hi, brdCol, 6.0f, 0, hov ? 2.2f : 1.5f);
+                a_dl->AddRect(lo, hi, brdCol, 6.0f, 0, hov ? 2.0f : 1.4f);
 
-                const float icoSz = nativeOk ? 50.0f : 72.0f;
-                if (g_logoSRV) {
-                    a_dl->AddImage(reinterpret_cast<ImTextureID>(g_logoSRV.Get()),
-                        { bx + 10.0f, by + (bh - icoSz) * 0.5f },
-                        { bx + 10.0f + icoSz, by + (bh + icoSz) * 0.5f });
-                } else {
-                    a_dl->AddCircle({ bx + 10.0f + icoSz * 0.5f, by + bh * 0.5f }, icoSz * 0.36f, titleCol, 24, 2.5f);
-                }
-
-                const float tx = bx + 22.0f + icoSz;
-                if (nativeOk && g_coopArmed) {
+                const float tx = bx + 18.0f;
+                if (g_coopArmed) {
                     a_dl->AddText({ tx, by + 10.0f }, titleCol, "SPLIT SCREEN ARMED");
                     char sub[96];
                     std::snprintf(sub, sizeof(sub), "%dP %s  |  [Y / F9] Lobby",
                         g_playerCount,
                         g_armedSwapSides ? "P1 Left / P2 Right" : "P2 Left / P1 Right");
-                    a_dl->AddText({ tx, by + 35.0f }, subCol, sub);
+                    a_dl->AddText({ tx, by + 36.0f }, subCol, sub);
                 } else {
-                    a_dl->AddText({ tx, by + 16.0f }, titleCol, "CO-OP (SPLIT SCREEN)");
+                    a_dl->AddText({ tx, by + 10.0f }, titleCol, "SPLIT SCREEN CO-OP");
                     char sub[96];
-                    std::snprintf(sub, sizeof(sub), "Ouroboros  |  %d Pad%s  |  [Y / F9] Setup",
+                    std::snprintf(sub, sizeof(sub), "%d Pad%s Connected  |  [Y / F9] Setup",
                         connCount, connCount == 1 ? "" : "s");
-                    a_dl->AddText({ tx, by + 48.0f }, subCol, sub);
+                    a_dl->AddText({ tx, by + 36.0f }, subCol, sub);
                 }
 
                 if (hov && mouseClick) {

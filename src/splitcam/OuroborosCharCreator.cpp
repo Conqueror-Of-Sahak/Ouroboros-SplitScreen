@@ -3949,39 +3949,39 @@ namespace OuroborosSplitCam
             dl->AddRectFilled({ px, py }, { px + pw, py + ph }, kBg, 7.0f);
             dl->AddRect      ({ px, py }, { px + pw, py + ph }, accent, 7.0f, 0, 2.0f);
 
-            const float hdrH = 72.0f;
+            const float hdrH = 86.0f;
             dl->AddRectFilled({ px + 1.0f, py + 1.0f }, { px + pw - 1.0f, py + hdrH }, kHeader, 6.0f);
             dl->AddLine({ px, py + hdrH }, { px + pw, py + hdrH }, kBorder, 1.1f);
 
             char hTxt[64];
             std::snprintf(hTxt, sizeof(hTxt), "P%d SELECT PRESET", pid + 1);
-            dl->AddText({ px + 14.0f, py + 8.0f }, accent, hTxt);
+            dl->AddText({ px + 16.0f, py + 10.0f }, accent, hTxt);
 
             char subTxt[128];
             std::snprintf(subTxt, sizeof(subTxt), "Current: %s  |  %s", curRaceName, st.isFemale ? "Female" : "Male");
-            dl->AddText({ px + 14.0f, py + 36.0f }, kMuted, subTxt);
+            dl->AddText({ px + 16.0f, py + 46.0f }, kMuted, subTxt);
 
             // Filter banner bar
-            const float fBarY = py + hdrH + 6.0f;
-            const float fBarH = 30.0f;
+            const float fBarY = py + hdrH + 8.0f;
+            const float fBarH = 38.0f;
             dl->AddRectFilled({ px + 12.0f, fBarY }, { px + pw - 12.0f, fBarY + fBarH }, IM_COL32(20, 28, 25, 225), 4.0f);
             dl->AddRect      ({ px + 12.0f, fBarY }, { px + pw - 12.0f, fBarY + fBarH }, kBorder, 4.0f, 0, 1.0f);
             char fLbl[96];
             std::snprintf(fLbl, sizeof(fLbl), "Filter: %s (%d)   [X] Toggle All / Match",
                 st.presetFilterMatchOnly ? "MATCHING RACE & BODY" : "ALL PRESETS", total);
-            dl->AddText({ px + 22.0f, fBarY + 5.0f }, accent, fLbl);
+            dl->AddText({ px + 24.0f, fBarY + 6.0f }, accent, fLbl);
 
             // Footer
-            const float footH = 66.0f;
+            const float footH = 82.0f;
             const float footY = py + ph - footH;
             dl->AddLine({ px, footY }, { px + pw, footY }, kBorder, 1.1f);
-            dl->AddText({ px + 14.0f, footY + 8.0f }, accent, "[A] Apply   [X] Filter Match/All   [Y] Reset to Start");
-            dl->AddText({ px + 14.0f, footY + 34.0f }, kMuted, "[D-Pad] Browse (No Live Change)   [B] Cancel");
+            dl->AddText({ px + 16.0f, footY + 10.0f }, accent, "[A] Apply   [X] Filter Match/All   [Y] Reset to Start");
+            dl->AddText({ px + 16.0f, footY + 44.0f }, kMuted, "[D-Pad] Browse (No Live Change)   [B] Cancel");
 
             // Preset Rows
-            const float listTop = fBarY + fBarH + 8.0f;
-            const float listBot = footY - 8.0f;
-            const float rowH = 44.0f;
+            const float listTop = fBarY + fBarH + 10.0f;
+            const float listBot = footY - 10.0f;
+            const float rowH = 54.0f;
             const int maxVis = (std::max)(1, static_cast<int>((listBot - listTop) / rowH));
             int first = 0;
             if (st.presetModalSel >= maxVis / 2) {
@@ -4046,11 +4046,11 @@ namespace OuroborosSplitCam
             const ImU32 accentDim = PlayerAccentDim(pid);
             const ImU32 rowSel    = PlayerRowSel(pid);
 
-            // Occupy LEFT ~51% of this player's half-screen below lowered HUD resource bars + Quick-Flask!
-            const float px = halfX + 20.0f;
-            const float py = 212.0f;
-            const float pw = std::clamp(halfW * 0.51f, 360.0f, 580.0f);
-            const float ph = (std::max)(340.0f, (std::min)(screenH - py - 24.0f, screenH * 0.76f));
+            // Scaled +20% for 2.6m couch visibility while keeping actor preview clear on the right
+            const float px = halfX + 18.0f;
+            const float py = 204.0f;
+            const float pw = std::clamp(halfW * 0.61f, 432.0f, 700.0f);
+            const float ph = (std::max)(400.0f, (std::min)(screenH - py - 18.0f, screenH * 0.84f));
 
             if (st.presetModalOpen) {
                 DrawPresetModal(dl, px, py, pw, ph, pid, st, accent, accentDim, rowSel);
@@ -4062,33 +4062,33 @@ namespace OuroborosSplitCam
             dl->AddRect      ({ px, py }, { px + pw, py + ph }, accentDim, 7.0f, 0, 1.8f);
 
             // 1. Header Strip
-            const float hdrH = 62.0f;
+            const float hdrH = 74.0f;
             dl->AddRectFilled({ px + 1.0f, py + 1.0f }, { px + pw - 1.0f, py + hdrH }, kHeader, 6.0f);
             dl->AddLine({ px, py + hdrH }, { px + pw, py + hdrH }, kBorder, 1.1f);
 
             char hTxt[64];
             std::snprintf(hTxt, sizeof(hTxt), "P%d CHARACTER CREATOR", pid + 1);
-            dl->AddText({ px + 14.0f, py + 8.0f }, accent, hTxt);
-            dl->AddText({ px + 14.0f, py + 34.0f }, kMuted,
+            dl->AddText({ px + 16.0f, py + 9.0f }, accent, hTxt);
+            dl->AddText({ px + 16.0f, py + 42.0f }, kMuted,
                 st.closeUpZoom ? "Cam: Face Close-Up  [L3/R3] Zoom" : "Cam: Full Body  [L3/R3] Zoom");
 
             // 2. Smooth Horizontal Scrolling Vanilla/RaceMenu Category Tab Strip (LT / RT)
-            const float tabY = py + hdrH + 4.0f;
-            const float tabH = 34.0f;
-            const float stripX0 = px + 26.0f;
-            const float stripX1 = px + pw - 26.0f;
-            const float stripW  = (std::max)(120.0f, stripX1 - stripX0);
+            const float tabY = py + hdrH + 6.0f;
+            const float tabH = 42.0f;
+            const float stripX0 = px + 30.0f;
+            const float stripX1 = px + pw - 30.0f;
+            const float stripW  = (std::max)(140.0f, stripX1 - stripX0);
 
             constexpr int kTabCnt = static_cast<int>(CreatorTab::kCount);
             std::array<float, kTabCnt> tabW{}, tabRelX{};
             float cursor = 0.0f;
             for (int t = 0; t < kTabCnt; ++t) {
                 const auto tsz = ImGui::CalcTextSize(kTabNames[t]);
-                tabW[t]    = (std::max)(66.0f, tsz.x + 22.0f);
+                tabW[t]    = (std::max)(80.0f, tsz.x + 28.0f);
                 tabRelX[t] = cursor;
-                cursor    += tabW[t] + 6.0f;
+                cursor    += tabW[t] + 7.0f;
             }
-            const float totalStripW = (cursor > 6.0f) ? (cursor - 6.0f) : 0.0f;
+            const float totalStripW = (cursor > 7.0f) ? (cursor - 7.0f) : 0.0f;
             const float maxScroll   = (std::max)(0.0f, totalStripW - stripW);
             const int   actTab      = std::clamp(static_cast<int>(st.tab), 0, kTabCnt - 1);
             const float targetScroll = std::clamp(tabRelX[actTab] + tabW[actTab] * 0.5f - stripW * 0.5f, 0.0f, maxScroll);
@@ -4099,7 +4099,7 @@ namespace OuroborosSplitCam
                 dl->AddText({ px + 10.0f, tabY + 7.0f }, accent, "<");
             }
             if (st.tabScrollX < maxScroll - 2.0f) {
-                dl->AddText({ px + pw - 19.0f, tabY + 7.0f }, accent, ">");
+                dl->AddText({ px + pw - 22.0f, tabY + 7.0f }, accent, ">");
             }
 
             dl->PushClipRect({ stripX0, tabY - 2.0f }, { stripX1, tabY + tabH + 2.0f }, true);
@@ -4119,12 +4119,12 @@ namespace OuroborosSplitCam
             dl->PopClipRect();
 
             // 3. Persistent Bottom Footer Action Bar
-            const float footH = 74.0f;
+            const float footH = 90.0f;
             const float footY = py + ph - footH;
             dl->AddLine({ px, footY }, { px + pw, footY }, kBorder, 1.1f);
-            dl->AddText({ px + 14.0f, footY + 8.0f }, accent,
+            dl->AddText({ px + 16.0f, footY + 10.0f }, accent,
                 "[LT/RT] Scroll Tabs   [< / >] Adjust   [RS] Rotate");
-            dl->AddText({ px + 14.0f, footY + 38.0f }, kMuted,
+            dl->AddText({ px + 16.0f, footY + 46.0f }, kMuted,
                 (pid == 0) ? "[X] Random   [Y] Full RaceMenu   [Start/B] Done" : "[X] Randomize   [Start/B] Done");
 
             // 4. Active Tab Rows
@@ -4132,9 +4132,9 @@ namespace OuroborosSplitCam
             const int totalRows = static_cast<int>(rows.size());
             st.selRow = (totalRows > 0) ? std::clamp(st.selRow, 0, totalRows - 1) : 0;
 
-            const float listTop = tabY + tabH + 8.0f;
-            const float listBot = footY - 8.0f;
-            const float rowH = 44.0f;
+            const float listTop = tabY + tabH + 10.0f;
+            const float listBot = footY - 10.0f;
+            const float rowH = 54.0f;
             const int maxVis = (std::max)(1, static_cast<int>((listBot - listTop) / rowH));
             int first = 0;
             if (st.selRow >= maxVis / 2) {
@@ -4295,7 +4295,7 @@ namespace OuroborosSplitCam
                     dl->AddRectFilled({ px + 10.0f, ry }, { px + pw - 16.0f, ry + rowH - 3.0f }, kRowAlt, 3.0f);
                 }
 
-                dl->AddText({ px + 18.0f, ry + 8.0f },
+                dl->AddText({ px + 18.0f, ry + 11.0f },
                     (rk == RowKind::kConfirm) ? accent : (sel ? accent : kMuted), labelForRow(rk));
 
                 const float rightEdge = px + pw - 22.0f;
@@ -4305,7 +4305,7 @@ namespace OuroborosSplitCam
                 float norm01 = 0.0f;
                 char sBuf[32]{};
                 if (isSliderRow(rk, norm01, sBuf, sizeof(sBuf), st)) {
-                    DrawSliderBar(dl, sliderX, ry + 7.0f, sliderW, rowH - 16.0f, norm01, accent, sBuf);
+                    DrawSliderBar(dl, sliderX, ry + 8.0f, sliderW, rowH - 16.0f, norm01, accent, sBuf);
                 } else {
                     std::string val;
                     bool showSwatch = false;
@@ -4463,13 +4463,13 @@ namespace OuroborosSplitCam
                     if (val.size() > 24) val = val.substr(0, 22) + "..";
                     if (!isActionRow && sel) val = "< " + val + " >";
                     const auto vsz = ImGui::CalcTextSize(val.c_str());
-                    dl->AddText({ rightEdge - vsz.x, ry + 8.0f },
+                    dl->AddText({ rightEdge - vsz.x, ry + 11.0f },
                         (rk == RowKind::kConfirm) ? accent : (sel ? kText : kMuted), val.c_str());
 
                     if (showSwatch) {
                         const float swSz = rowH - 18.0f;
                         const float sx = rightEdge - vsz.x - swSz - 10.0f;
-                        const float sy = ry + 7.5f;
+                        const float sy = ry + 8.5f;
                         dl->AddRectFilled({ sx, sy }, { sx + swSz, sy + swSz }, swatchCol, 3.0f);
                         dl->AddRect      ({ sx, sy }, { sx + swSz, sy + swSz }, kText, 3.0f, 0, 1.0f);
                     }
@@ -4785,7 +4785,7 @@ namespace OuroborosSplitCam
         p.pitchRad       = st.orbitPitch;
         p.distance       = st.closeUpZoom ? 92.0f : 210.0f;
         p.heightOffset   = st.closeUpZoom ? 124.0f : 96.0f;
-        p.shoulderOffset = st.closeUpZoom ? -18.0f : -36.0f;
+        p.shoulderOffset = st.closeUpZoom ? -24.0f : -42.0f;
         return p;
     }
 
